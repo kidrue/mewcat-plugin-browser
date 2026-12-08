@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client"
+import { StyleSheetManager } from "styled-components"
 
 import { createShadowRootUi, defineContentScript } from "#imports"
 
@@ -29,7 +30,9 @@ export default defineContentScript({
                         operation="render"
                         fallbackRender={() => null}
                     >
-                        <SelectionTranslate />
+                        <StyleSheetManager target={container}>
+                            <SelectionTranslate />
+                        </StyleSheetManager>
                     </MonitoringErrorBoundary>
                 )
                 return root

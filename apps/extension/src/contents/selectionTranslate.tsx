@@ -1,231 +1,166 @@
 import { useAtom } from "jotai"
 import type React from "react"
-
-import "react"
-
-import styled, { StyleSheetManager } from "styled-components"
+import { useCallback, useState } from "react"
+import styled from "styled-components"
 
 import "@/styles/theme.scss"
 
-import Icon from "../components/Icon"
-import SelectionDot from "../components/SelectionDot"
-import SelectionToolbar from "../components/SelectionToolbar"
-import { TranslateTextPanel } from "../components/TranslateTextPanel"
-import type { SelectionResult } from "../hooks/useSelectionTranslation"
-
-import "../constants"
-
-import { useCallback, useMemo, useState } from "react"
-
-import { getSelectionPanelVisibility } from "@/features/selection-translation"
-
-import { INTERACTION_MODE_OPTIONS, TRIGGER_MODE_OPTIONS } from "../constants"
-import { useSelectionTranslate } from "../hooks/useSelectionTranslate"
-import { configAtom } from "../state"
+import SelectionToolbar from "@/components/SelectionToolbar"
+import { TranslateTextPanel } from "@/components/TranslateTextPanel"
+import { UI_FONT_FAMILY } from "@/constants/fonts"
+import type { SelectionAction } from "@/features/selection-translation"
+import { useSelectionTranslate } from "@/hooks/useSelectionTranslate"
+import type { SelectionResult } from "@/hooks/useSelectionTranslation"
+import { configAtom } from "@/state"
 
 export const getShadowHostId = () => "mewcat-overlay-selection"
 
-const rootId = "selectionRoot"
+const actionItems = [
+    { action: "translate", label: "翻译", heading: "译文" },
+    { action: "explain", label: "解释", heading: "语境解释" },
+    { action: "summary", label: "总结", heading: "选段要点" }
+] as const
 
-const SCxContainer = styled.div.withConfig({
-    shouldForwardProp: prop => !(prop === "isVisible")
-})<{ isVisible: boolean }>`
+const SCxOverlay = styled.div`
     position: fixed;
-    width: min(338px, calc(100vw - 16px));
-    min-height: 120px;
-    max-height: min(70vh, 600px);
     z-index: 99999;
-    background: #ffffff;
-    border-radius: var(--radius-xl);
-    box-shadow: 0 10px 34px rgba(32, 59, 87, 0.16);
-    border: 1px solid #cfe0ef;
-    opacity: ${props => (props.isVisible ? 1 : 0)};
-    visibility: ${props => getSelectionPanelVisibility(props.isVisible)};
-    transform: ${props =>
-        props.isVisible
-            ? "translateY(0) scale(1)"
-            : "translateY(-8px) scale(0.95)"};
-    /* transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); */
-    overflow: hidden;
-    box-sizing: border-box;
+    max-width: calc(100vw - 16px);
     display: flex;
     flex-direction: column;
-
-    /* 顶端一道天空蓝封边 */
-    &::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: #2878c8;
-        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    align-items: flex-end;
+    gap: 6px;
+    font-family: ${UI_FONT_FAMILY};
+    pointer-events: none;
+    > * {
+        pointer-events: auto;
+    }
+    &[hidden] {
+        display: none;
     }
 `
 
+const SCxBar = styled.div`
+    display: flex;
+    align-items: center;
+    padding: 3px;
+    gap: 2px;
+    max-width: 100%;
+    box-sizing: border-box;
+    background: rgba(249, 253, 255, 0.95);
+    backdrop-filter: blur(12px);
+    border: 1px solid #bed8ea;
+    border-radius: var(--radius-lg, 12px);
+    box-shadow: 0 4px 16px rgba(32, 59, 87, 0.16);
+    button {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 32px;
+        padding: 0 9px;
+        white-space: nowrap;
+        border: 0;
+        border-radius: var(--radius-md, 8px);
+        background: transparent;
+        color: #34536c;
+        font: 500 13px/1 ${UI_FONT_FAMILY};
+        cursor: pointer;
+    }
+    button:hover,
+    button[aria-pressed="true"] {
+        background: #e4f2ff;
+        color: #185e99;
+    }
+    button:focus-visible {
+        outline: 2px solid #2878c8;
+    }
+`
+
+const SCxCard = styled.section`
+    position: fixed;
+    width: min(338px, calc(100vw - 16px));
+    max-height: min(60vh, calc(100vh - 68px));
+    overflow: auto;
+    box-sizing: border-box;
+    background: rgba(252, 254, 255, 0.98);
+    border: 1px solid #c5ddeb;
+    border-radius: var(--radius-xl, 14px);
+    box-shadow: 0 8px 28px rgba(32, 59, 87, 0.15);
+`
+
 const SCxHeader = styled.div`
-    padding: 12px 16px 8px 16px;
-    border-bottom: 1px solid #e3eef7;
+    padding: 7px 12px 7px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-`
-
-const SCxTitle = styled.div`
-    min-width: 0;
-    flex-wrap: wrap;
-    font-size: 12px;
-    font-weight: 600;
-    color: #2878c8;
-    letter-spacing: 0.04em;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-
-    .icon-translate {
-        width: 18px;
-        height: 18px;
-        background: #2878c8;
-        border-radius: var(--radius-md);
-        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    border-bottom: 1px solid #dbeaf4;
+    background: linear-gradient(100deg, #eaf5ff, #f9fcff);
+    h2 {
         display: flex;
         align-items: center;
-        justify-content: center;
+        gap: 7px;
+        margin: 0;
+        color: #265e89;
+        font: 600 14px/1.5 ${UI_FONT_FAMILY};
     }
-`
-
-const SCxContent = styled.div`
-    min-height: 0;
-    overflow-y: auto;
 `
 
 export const SelectionTranslate: React.FC = () => {
     const [config] = useAtom(configAtom)
-
-    const getRootElement = useCallback(
-        () =>
-            (document.querySelector(`#${getShadowHostId()}`)?.shadowRoot ??
-                undefined) as unknown as HTMLElement | undefined,
-        []
-    )
-
-    // 使用划词翻译 Hook
-    const {
-        state,
-        pinned,
-        dotRef,
-        containerRef,
-        actions,
-        config: selectionConfig
-    } = useSelectionTranslate<HTMLDivElement>({
-        config
-    })
-
+    const { state, pinned, containerRef, cardRef, actions } =
+        useSelectionTranslate({
+            config
+        })
+    const item = actionItems.find(entry => entry.action === state.action)
     const [snapshot, setSnapshot] = useState<{
         text: string
-        context: string | undefined
-        config: typeof config
-        active: boolean
+        action?: SelectionAction
         result: SelectionResult
     }>()
-
     const onResultChange = useCallback(
         (result: SelectionResult) => {
-            setSnapshot({
-                text: state.text,
-                context: state.context,
-                config,
-                active: state.isVisible,
-                result
-            })
+            setSnapshot({ text: state.text, action: state.action, result })
         },
-        [state.text, state.context, state.isVisible, config]
+        [state.text, state.action]
     )
+    const result =
+        snapshot?.text === state.text && snapshot.action === state.action
+            ? snapshot.result
+            : { mode: state.action ?? "translate", value: "", loading: true }
 
-    const result = useMemo<SelectionResult>(
-        () =>
-            snapshot &&
-            snapshot.text === state.text &&
-            snapshot.context === state.context &&
-            snapshot.config === config &&
-            snapshot.active === state.isVisible
-                ? snapshot.result
-                : { mode: "analyzing", value: "", loading: state.isVisible },
-        [snapshot, state.text, state.context, config, state.isVisible]
-    )
-
-    const triggerModelLabel = useMemo(
-        () =>
-            TRIGGER_MODE_OPTIONS.find(
-                v => v.value === config.selectionTriggerMode
-            )?.label,
-        [config.selectionTriggerMode]
-    )
-
-    const interactionModeLabel = useMemo(
-        () =>
-            INTERACTION_MODE_OPTIONS.find(
-                v => v.value === config.selectionInteractionMode
-            )?.label,
-        [config.selectionInteractionMode]
-    )
     return (
-        <StyleSheetManager target={getRootElement()}>
-            <div id={rootId}>
-                {/* 触发点组件 - dot模式或按键模式下显示 */}
-                {state.isDotVisible && state.triggerDot && (
-                    <SelectionDot
-                        x={state.triggerDot.x}
-                        y={state.triggerDot.y}
-                        onClick={actions.onDotClick}
-                        onMouseEnter={actions.onDotHover}
-                        interactionMode={selectionConfig.interactionMode}
-                        triggerMode={selectionConfig.triggerMode}
-                        ref={dotRef}
-                    />
-                )}
-                {/* 翻译面板 */}
-                <SCxContainer
-                    isVisible={state.isVisible && !!state.text}
-                    style={{
-                        top: state.position?.top || 0,
-                        left: state.position?.left || 0,
-                        opacity: state.isVisible ? 1 : 0,
-                        pointerEvents: state.isVisible ? "auto" : "none"
-                    }}
-                    ref={containerRef}
+        <SCxOverlay
+            ref={containerRef}
+            hidden={!state.isVisible}
+            style={{
+                ...state.position,
+                visibility: state.offscreen ? "hidden" : undefined
+            }}
+        >
+            <SCxBar
+                role="group"
+                aria-label="选中文本操作"
+                onMouseDown={event => event.preventDefault()}
+            >
+                {actionItems.map(entry => (
+                    <button
+                        key={entry.action}
+                        type="button"
+                        aria-pressed={state.action === entry.action}
+                        onClick={() => actions.selectAction(entry.action)}
+                    >
+                        {entry.label}
+                    </button>
+                ))}
+            </SCxBar>
+            {item && state.isVisible && (
+                <SCxCard
+                    ref={cardRef}
+                    style={state.cardPosition}
+                    aria-label={item.heading}
                 >
                     <SCxHeader>
-                        <SCxTitle>
-                            <div className="icon-translate">
-                                <Icon
-                                    name="translate"
-                                    size={12}
-                                    color="white"
-                                />
-                            </div>
-                            {result.mode === "explain"
-                                ? "概念解释"
-                                : "划词翻译"}
-                            {/* 显示当前触发模式 */}
-                            {selectionConfig.triggerMode !== "direct" && (
-                                <span
-                                    style={{
-                                        fontSize: "10px",
-                                        opacity: 0.7,
-                                        marginLeft: "4px"
-                                    }}
-                                >
-                                    ( {triggerModelLabel}
-                                    {selectionConfig.triggerMode === "dot"
-                                        ? `-${interactionModeLabel}`
-                                        : ""}
-                                    )
-                                </span>
-                            )}
-                        </SCxTitle>
+                        <h2>{item.heading}</h2>
                         <SelectionToolbar
                             result={result}
                             active={state.isVisible}
@@ -234,21 +169,17 @@ export const SelectionTranslate: React.FC = () => {
                             onClose={actions.hideAll}
                         />
                     </SCxHeader>
-
-                    <SCxContent>
-                        <TranslateTextPanel
-                            key={state.text}
-                            data={state.text}
-                            pageTitle={document.title}
-                            context={state.context}
-                            active={state.isVisible}
-                            onFinished={actions.onComputeRect}
-                            onResultChange={onResultChange}
-                        />
-                    </SCxContent>
-                </SCxContainer>
-            </div>
-        </StyleSheetManager>
+                    <TranslateTextPanel
+                        key={item.action}
+                        data={state.text}
+                        action={item.action}
+                        pageTitle={document.title}
+                        context={state.context}
+                        onResultChange={onResultChange}
+                    />
+                </SCxCard>
+            )}
+        </SCxOverlay>
     )
 }
 

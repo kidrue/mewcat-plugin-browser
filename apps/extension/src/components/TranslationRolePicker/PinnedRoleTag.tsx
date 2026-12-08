@@ -4,7 +4,7 @@ import { useCallback } from "react"
 import { CloseIcon } from "@/components/Icon"
 
 import { roleLabels } from "./constants"
-import { RemoveRoleButton, RoleAction, RoleTag } from "./styles"
+import * as SC from "./styles"
 import type { PinnedRoleTagProps } from "./types"
 
 export const PinnedRoleTag: React.FC<PinnedRoleTagProps> = ({
@@ -24,22 +24,22 @@ export const PinnedRoleTag: React.FC<PinnedRoleTagProps> = ({
     )
 
     return (
-        <RoleTag>
-            <RoleAction
+        <SC.RoleTag>
+            <SC.RoleAction
                 type="button"
                 aria-pressed={selected}
                 onClick={select}
                 disabled={disabled}
             >
                 {label}
-            </RoleAction>
-            <RemoveRoleButton
+            </SC.RoleAction>
+            <SC.RemoveRoleButton
                 type="button"
                 aria-label={`从常用翻译角色移除${label}`}
                 onClick={remove}
             >
                 <CloseIcon />
-            </RemoveRoleButton>
-        </RoleTag>
+            </SC.RemoveRoleButton>
+        </SC.RoleTag>
     )
 }

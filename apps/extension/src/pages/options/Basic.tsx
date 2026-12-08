@@ -35,15 +35,15 @@ import {
     type TranslationStyleType
 } from "@/types/translationStyle"
 
-const ReadingFormRow = styled(FormRow).attrs({ compact: true })``
+const SCxReadingFormRow = styled(FormRow).attrs({ compact: true })``
 
-const SummaryControls = styled.div`
+const SCxSummaryControls = styled.div`
     display: flex;
     align-items: center;
     gap: var(--space-2);
 `
 
-const SummaryHelp = styled.button`
+const SCxSummaryHelp = styled.button`
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -149,7 +149,7 @@ export const Basic: React.FC = () => {
 
             <OptionsFeatureCards label="阅读功能设置">
                 <OptionsSection title="段落翻译" artwork="desk" icon="book">
-                    <ReadingFormRow
+                    <SCxReadingFormRow
                         label="启用段落翻译"
                         description="鼠标指向文字时，按快捷键翻译该段落，可补译整页翻译遗漏的内容；代码与编辑区域保持原样。"
                         controlId="enable-paragraph-translation"
@@ -164,8 +164,8 @@ export const Basic: React.FC = () => {
                                 })
                             }
                         />
-                    </ReadingFormRow>
-                    <ReadingFormRow
+                    </SCxReadingFormRow>
+                    <SCxReadingFormRow
                         label="显示段落悬浮提示"
                         description="鼠标悬停时显示段落高亮框和快捷键提示，默认关闭。"
                         controlId="enable-paragraph-hover-preview"
@@ -185,8 +185,8 @@ export const Basic: React.FC = () => {
                                 })
                             }
                         />
-                    </ReadingFormRow>
-                    <ReadingFormRow
+                    </SCxReadingFormRow>
+                    <SCxReadingFormRow
                         label="翻译快捷键"
                         description="点击后按下单键或组合键录制；输入文字时不触发。浏览器保留的快捷键可能不可用。"
                         controlId="paragraph-translation-shortcut"
@@ -209,10 +209,10 @@ export const Basic: React.FC = () => {
                                 DEFAULT_PAGE_SUMMARY_SHORTCUT
                             }
                         />
-                    </ReadingFormRow>
+                    </SCxReadingFormRow>
                 </OptionsSection>
                 <OptionsSection title="阅读翻译" artwork="desk" icon="book">
-                    <ReadingFormRow
+                    <SCxReadingFormRow
                         label="按阅读范围翻译"
                         description="仅翻译当前屏及上下各一屏，快速滚动时暂停新请求，停下后优先翻译正在阅读的内容，减少额度消耗。"
                         controlId="enable-viewport-translation"
@@ -227,11 +227,11 @@ export const Basic: React.FC = () => {
                                 })
                             }
                         />
-                    </ReadingFormRow>
+                    </SCxReadingFormRow>
                 </OptionsSection>
 
                 <OptionsSection title="页面总结" artwork="desk" icon="book">
-                    <ReadingFormRow
+                    <SCxReadingFormRow
                         label="打开总结快捷键"
                         description="点击后按键录制，清除可禁用；关闭自动总结后仍可手动打开。输入文字时不触发，浏览器保留的快捷键可能不可用。"
                         controlId="page-summary-shortcut"
@@ -255,13 +255,13 @@ export const Basic: React.FC = () => {
                                 updateConfig({ pageSummaryShortcut: value })
                             }
                         />
-                    </ReadingFormRow>
-                    <ReadingFormRow
+                    </SCxReadingFormRow>
+                    <SCxReadingFormRow
                         label="自动总结页面"
                         description="自动提炼页面重点；页面内容将发送到当前所选翻译模型。"
                         controlId="enable-page-summary"
                     >
-                        <SummaryControls>
+                        <SCxSummaryControls>
                             <CustomToggle
                                 id="enable-page-summary"
                                 aria-label="自动总结页面"
@@ -280,14 +280,14 @@ export const Basic: React.FC = () => {
                                 width={240}
                                 trigger="both"
                             >
-                                <SummaryHelp
+                                <SCxSummaryHelp
                                     type="button"
                                     aria-label="了解页面总结的数据使用方式"
                                 >
                                     <Icon name="help" size={16} />
-                                </SummaryHelp>
+                                </SCxSummaryHelp>
                             </Tooltip>
-                        </SummaryControls>
+                        </SCxSummaryControls>
                         {!hasUsableGenerativeModel && (
                             <FeatureAvailability
                                 available={false}
@@ -295,7 +295,7 @@ export const Basic: React.FC = () => {
                                 message={PAGE_SUMMARY_UNAVAILABLE_MESSAGE}
                             />
                         )}
-                    </ReadingFormRow>
+                    </SCxReadingFormRow>
                 </OptionsSection>
             </OptionsFeatureCards>
 

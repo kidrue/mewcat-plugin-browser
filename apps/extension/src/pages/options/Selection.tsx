@@ -12,11 +12,7 @@ import {
     OptionsCardGrid,
     OptionsPageIntro
 } from "@/components/OptionsPageLayout"
-import {
-    DISABLED_SITES_OPTIONS,
-    INTERACTION_MODE_OPTIONS,
-    TRIGGER_MODE_OPTIONS
-} from "@/constants"
+import { DISABLED_SITES_OPTIONS, TRIGGER_MODE_OPTIONS } from "@/constants"
 import { configAtom, updateConfigAtom } from "@/state"
 
 export const Selection: React.FC = () => {
@@ -58,18 +54,16 @@ export const Selection: React.FC = () => {
                     artwork="desk"
                     icon="book"
                     title="触发与交互"
-                    description="选择何时出现翻译入口，以及如何打开面板。"
+                    description="选择何时显示划词工具栏。"
                 >
                     <FormRow
                         label="触发方式"
                         description={
-                            config.selectionTriggerMode === "dot"
-                                ? "选中文字后，点击或悬停翻译圆点。"
-                                : config.selectionTriggerMode === "shift"
-                                  ? "选中文字后，按下并松开 Shift。"
-                                  : config.selectionTriggerMode === "ctrl"
-                                    ? "选中文字后，按下并松开 Ctrl。"
-                                    : "选中文字后，直接显示译文。"
+                            config.selectionTriggerMode === "shift"
+                                ? "选中文字后，按下并松开 Shift。"
+                                : config.selectionTriggerMode === "ctrl"
+                                  ? "选中文字后，按下并松开 Ctrl。"
+                                  : "选中文字后，直接显示翻译、解释和总结工具栏。"
                         }
                         controlId="selection-trigger-mode"
                     >
@@ -77,12 +71,15 @@ export const Selection: React.FC = () => {
                             id="selection-trigger-mode"
                             disabled={!config.isSelectedTranslate}
                             aria-describedby="selection-trigger-mode-description"
-                            value={config.selectionTriggerMode || "direct"}
+                            value={
+                                config.selectionTriggerMode === "dot"
+                                    ? "direct"
+                                    : config.selectionTriggerMode
+                            }
                             onChange={value =>
                                 updateConfig({
                                     selectionTriggerMode: value as
                                         | "direct"
-                                        | "dot"
                                         | "shift"
                                         | "ctrl"
                                 })
@@ -91,32 +88,6 @@ export const Selection: React.FC = () => {
                             placeholder="选择触发方式"
                         />
                     </FormRow>
-
-                    {config.selectionTriggerMode === "dot" && (
-                        <FormRow
-                            label="交互方式"
-                            description="选择如何激活翻译面板"
-                            controlId="selection-interaction-mode"
-                        >
-                            <NativeSelect
-                                id="selection-interaction-mode"
-                                disabled={!config.isSelectedTranslate}
-                                aria-describedby="selection-interaction-mode-description"
-                                value={
-                                    config.selectionInteractionMode || "click"
-                                }
-                                onChange={value =>
-                                    updateConfig({
-                                        selectionInteractionMode: value as
-                                            | "click"
-                                            | "hover"
-                                    })
-                                }
-                                options={INTERACTION_MODE_OPTIONS}
-                                placeholder="选择交互方式"
-                            />
-                        </FormRow>
-                    )}
                 </OptionsSection>
                 <OptionsSection
                     artwork="garden"

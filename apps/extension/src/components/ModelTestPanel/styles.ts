@@ -1,10 +1,10 @@
 import styled from "styled-components"
 
-export const SCxContainer = styled.div`
+export const Container = styled.div`
     width: 100%;
 `
 
-export const SCxProgressBar = styled.div`
+export const ProgressBar = styled.div`
     width: 100%;
     height: 4px;
     background: var(--gray-200);
@@ -13,7 +13,7 @@ export const SCxProgressBar = styled.div`
     overflow: hidden;
 `
 
-export const SCxProgressFill = styled.div<{ progress: number }>`
+export const ProgressFill = styled.div<{ progress: number }>`
     height: 100%;
     width: ${props => props.progress}%;
     background: var(--primary-color);
@@ -21,14 +21,14 @@ export const SCxProgressFill = styled.div<{ progress: number }>`
     transition: width var(--transition-base);
 `
 
-export const SCxProgressText = styled.div`
+export const ProgressText = styled.div`
     margin-top: var(--space-2);
     font-size: var(--font-size-xs);
     color: var(--text-secondary);
     text-align: center;
 `
 
-export const SCxSummary = styled.div`
+export const Summary = styled.div`
     margin-top: var(--space-4);
     padding: var(--space-4);
     background: var(--bg-secondary);
@@ -39,19 +39,19 @@ export const SCxSummary = styled.div`
     gap: var(--space-4);
 `
 
-export const SCxSummaryItem = styled.div`
+export const SummaryItem = styled.div`
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
 `
 
-export const SCxSummaryLabel = styled.span`
+export const SummaryLabel = styled.span`
     font-size: var(--font-size-xs);
     color: var(--text-tertiary);
     font-weight: var(--font-weight-normal);
 `
 
-export const SCxSummaryValue = styled.span<{
+export const SummaryValue = styled.span<{
     type?: "success" | "error" | "normal"
 }>`
     font-size: var(--font-size-xl);
@@ -67,7 +67,7 @@ export const SCxSummaryValue = styled.span<{
     }};
 `
 
-export const SCxResultsContainer = styled.div`
+export const ResultsContainer = styled.div`
     margin-top: var(--space-4);
     max-height: 400px;
     overflow-y: auto;
@@ -93,7 +93,7 @@ export const SCxResultsContainer = styled.div`
     }
 `
 
-export const SCxResultItem = styled.div<{ success: boolean }>`
+export const ResultItem = styled.div<{ success: boolean }>`
     padding: var(--space-3) var(--space-4);
     border-bottom: 1px solid var(--border-light);
     display: flex;
@@ -114,7 +114,7 @@ export const SCxResultItem = styled.div<{ success: boolean }>`
     }
 `
 
-export const SCxResultLeft = styled.div`
+export const ResultLeft = styled.div`
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -122,13 +122,13 @@ export const SCxResultLeft = styled.div`
     min-width: 0;
 `
 
-export const SCxModelName = styled.span`
+export const ModelName = styled.span`
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
     color: var(--text-primary);
 `
 
-export const SCxResultText = styled.span`
+export const ResultText = styled.span`
     font-size: var(--font-size-xs);
     color: var(--text-secondary);
     overflow: hidden;
@@ -136,12 +136,12 @@ export const SCxResultText = styled.span`
     white-space: nowrap;
 `
 
-export const SCxErrorText = styled.span`
+export const ErrorText = styled.span`
     font-size: var(--font-size-xs);
     color: var(--error);
 `
 
-export const SCxResultRight = styled.div`
+export const ResultRight = styled.div`
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -149,7 +149,7 @@ export const SCxResultRight = styled.div`
     flex-shrink: 0;
 `
 
-export const SCxStatusBadge = styled.span<{ success: boolean }>`
+export const StatusBadge = styled.span<{ success: boolean }>`
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-sm);
     font-size: var(--font-size-xs);
@@ -159,7 +159,7 @@ export const SCxStatusBadge = styled.span<{ success: boolean }>`
     line-height: 1;
 `
 
-export const SCxDuration = styled.span`
+export const Duration = styled.span`
     font-size: var(--font-size-xs);
     color: var(--text-tertiary);
 `

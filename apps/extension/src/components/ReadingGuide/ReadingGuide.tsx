@@ -1,13 +1,34 @@
 import type React from "react"
 import { useCallback, useEffect, useState } from "react"
+import styled from "styled-components"
 
 import { languages } from "@/constants"
 import { STORAGE_NAMES } from "@/constants/storage"
 
 import Button from "../Button"
 import NativeSelect from "../NativeSelect"
-import { Card } from "./styles"
+import { skyCardArtwork } from "../SkyArtwork"
 import type { ReadingGuideProps } from "./types"
+
+const SCxCard = styled.section`
+    margin: 12px 0;
+    padding: 16px;
+    border: 1px solid var(--border-color, #cfe0ef);
+    border-radius: 12px;
+    background: var(--bg-secondary, white);
+    ${skyCardArtwork("readingGuide")}
+    font-size: 13px;
+    line-height: 1.7;
+    h2 {
+        font-size: 16px;
+        margin: 0 0 8px;
+    }
+    button {
+        margin: 8px 8px 0 0;
+        padding: 6px 12px;
+        cursor: pointer;
+    }
+`
 
 const storageKey = `${STORAGE_NAMES.extensionConfig}-reading-guide-v1`
 
@@ -82,7 +103,7 @@ export const ReadingGuide: React.FC<ReadingGuideProps> = ({
                 </Button>
             )}
             {open && (
-                <Card aria-label="使用引导">
+                <SCxCard aria-label="使用引导">
                     <h2>开始使用译趣喵</h2>
                     <p>默认翻译服务无需 API Key，即可开始阅读。</p>
                     <label>
@@ -118,7 +139,7 @@ export const ReadingGuide: React.FC<ReadingGuideProps> = ({
                     >
                         跳过
                     </Button>
-                </Card>
+                </SCxCard>
             )}
             {error && <p role="alert">{error}</p>}
         </div>

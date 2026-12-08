@@ -3,6 +3,7 @@ import prettierRecommended from "eslint-plugin-prettier/recommended"
 import reactHooks from "eslint-plugin-react-hooks"
 import tseslint from "typescript-eslint"
 
+import { cssInJs } from "./scripts/lint-css-in-js.mjs"
 import { moduleBoundaries } from "./scripts/lint-module-boundaries.mjs"
 
 export default [
@@ -66,9 +67,17 @@ export default [
     {
         files: ["src/**/*.{ts,tsx}"],
         plugins: {
-            mewcat: { rules: { "module-boundaries": moduleBoundaries } }
+            mewcat: {
+                rules: {
+                    "css-in-js": cssInJs,
+                    "module-boundaries": moduleBoundaries
+                }
+            }
         },
-        rules: { "mewcat/module-boundaries": "error" }
+        rules: {
+            "mewcat/css-in-js": "error",
+            "mewcat/module-boundaries": "error"
+        }
     },
     {
         rules: {

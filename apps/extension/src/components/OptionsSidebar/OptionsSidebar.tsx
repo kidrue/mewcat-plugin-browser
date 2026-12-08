@@ -1,16 +1,6 @@
 import React from "react"
 
-import {
-    BrandLockup,
-    LockupInfo,
-    LockupSubtitle,
-    LockupTitle,
-    NavDot,
-    NavItem,
-    NavList,
-    SidebarContainer,
-    SpineLogo
-} from "./styles"
+import * as SC from "./styles"
 import type { OptionsSidebarProps } from "./types"
 
 export const OptionsSidebar: React.FC<OptionsSidebarProps> = ({
@@ -22,31 +12,31 @@ export const OptionsSidebar: React.FC<OptionsSidebarProps> = ({
     className
 }) => {
     return (
-        <SidebarContainer className={className}>
-            <BrandLockup>
-                <SpineLogo size={42} />
-                <LockupInfo>
-                    <LockupTitle>{title}</LockupTitle>
-                    <LockupSubtitle>{subtitle}</LockupSubtitle>
-                </LockupInfo>
-            </BrandLockup>
-            <NavList role="tablist" aria-label={title}>
+        <SC.SidebarContainer className={className}>
+            <SC.BrandLockup>
+                <SC.SpineLogo size={42} />
+                <SC.LockupInfo>
+                    <SC.LockupTitle>{title}</SC.LockupTitle>
+                    <SC.LockupSubtitle>{subtitle}</SC.LockupSubtitle>
+                </SC.LockupInfo>
+            </SC.BrandLockup>
+            <SC.NavList role="tablist" aria-label={title}>
                 {navigationItems.map(item => (
-                    <NavItem
+                    <SC.NavItem
                         key={item.id}
                         role="tab"
                         aria-selected={activeTab === item.id}
                         $active={activeTab === item.id}
                         onClick={() => onTabChange(item.id)}
                     >
-                        <NavDot
+                        <SC.NavDot
                             $active={activeTab === item.id}
                             aria-hidden="true"
                         />
                         {item.label}
-                    </NavItem>
+                    </SC.NavItem>
                 ))}
-            </NavList>
-        </SidebarContainer>
+            </SC.NavList>
+        </SC.SidebarContainer>
     )
 }

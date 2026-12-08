@@ -1,6 +1,6 @@
 import React from "react"
 
-import { CompactRow, Description, Field, Label, Row, Term } from "./styles"
+import * as SC from "./styles"
 import type { FormRowProps } from "./types"
 
 export const FormRow: React.FC<FormRowProps> = ({
@@ -13,22 +13,22 @@ export const FormRow: React.FC<FormRowProps> = ({
     className,
     style
 }) => {
-    const Layout = compact ? CompactRow : Row
+    const Layout = compact ? SC.CompactRow : SC.Row
     return (
         <Layout className={className} style={style}>
-            <Term>
-                <Label $required={!!required} htmlFor={controlId}>
+            <SC.Term>
+                <SC.Label $required={!!required} htmlFor={controlId}>
                     {label}
-                </Label>
+                </SC.Label>
                 {description && (
-                    <Description
+                    <SC.Description
                         id={controlId ? `${controlId}-description` : undefined}
                     >
                         {description}
-                    </Description>
+                    </SC.Description>
                 )}
-            </Term>
-            <Field>{children}</Field>
+            </SC.Term>
+            <SC.Field>{children}</SC.Field>
         </Layout>
     )
 }

@@ -12,6 +12,7 @@ import type { ExtensionConfig } from "../src/types/config"
 const mocks = vi.hoisted(() => ({
     config: {} as ExtensionConfig,
     translateText: vi.fn(),
+    summarizeSelection: vi.fn(),
     explainConcept: vi.fn()
 }))
 vi.mock("@/state/config", () => ({ useConfig: () => mocks.config }))
@@ -20,6 +21,7 @@ vi.mock("@/features/translation-services/translationService", async importOrigin
         typeof import("../src/features/translation-services/translationService")
     >()),
     translateText: mocks.translateText,
+    summarizeSelection: mocks.summarizeSelection,
     streamConceptExplanation: mocks.explainConcept
 }))
 const act = (
@@ -531,5 +533,34 @@ describe("selection translation and terms", () => {
             }
         }
         expect(() => parseSelectionAnalysis(malformed, true)).toThrow()
+    })
+})
+
+describe("explicit selection actions", () => {
+    it("translates without first classifying the selection", async () => {
+        const panel = await render({ action: "translate" })
+        expect(panel.textContent).toContain("凡尔赛条约")
+        expect(panel.querySelector("details blockquote")?.textContent).toBe("gravity")
+        expect(mocks.explainConcept).not.toHaveBeenCalled()
+    })
+
+    it("ignores a late summary when switching to an explanation", async () => {
+        const summary = deferred<string>()
+        mocks.summarizeSelection.mockReturnValueOnce(summary.promise)
+        await render({ action: "summary", context: "surrounding words" })
+        expect(mocks.summarizeSelection).toHaveBeenCalledWith(mocks.config, "gravity", "zh-CN")
+        mocks.explainConcept.mockResolvedValueOnce("## 简释\n\n引力使物体相互吸引。")
+        const panel = await render({ action: "explain" })
+        summary.resolve("过期总结")
+        await flushEffects()
+        expect(panel.querySelector("h2")?.textContent).toBe("简释")
+        expect(panel.textContent).not.toContain("过期总结")
+        expect(mocks.translateText).not.toHaveBeenCalled()
+    })
+
+    it("renders summary points as a list", async () => {
+        mocks.summarizeSelection.mockResolvedValueOnce("- 要点一\n- 要点二")
+        const panel = await render({ action: "summary" })
+        expect(panel.querySelectorAll("li")).toHaveLength(2)
     })
 })

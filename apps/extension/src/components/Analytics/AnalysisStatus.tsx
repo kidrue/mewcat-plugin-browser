@@ -1,7 +1,8 @@
 import React from "react"
 
-import { fmt, Muted, percent } from "./styles"
+import * as SC from "./styles"
 import type { AnalysisStatusProps } from "./types"
+import { fmt, percent } from "./utils"
 
 export const AnalysisStatus: React.FC<AnalysisStatusProps> = ({ data }) => {
     return (
@@ -14,17 +15,17 @@ export const AnalysisStatus: React.FC<AnalysisStatusProps> = ({ data }) => {
                       ? "自动分析未启用"
                       : "内容分析已启用"}
             </p>
-            <Muted>
+            <SC.Muted>
                 {!data.captureContent
                     ? "行为与调用统计仍正常展示，启用内容采集后才能生成主题与关键词。"
                     : `已完成 ${fmt(data.completed)} 个分析样本，覆盖率 ${percent(data.coverage)}。`}
-            </Muted>
+            </SC.Muted>
             {data.jobs.length > 0 && (
-                <Muted>
+                <SC.Muted>
                     {data.jobs
                         .map(job => `${job.status}：${fmt(job.count)}`)
                         .join(" · ")}
-                </Muted>
+                </SC.Muted>
             )}
         </>
     )

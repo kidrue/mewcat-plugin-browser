@@ -11,7 +11,7 @@ import { feedbackSubmissionSchema } from "@/types/feedback"
 
 import "@/styles/feedback.scss"
 
-const Page = styled.main`
+const SCxPage = styled.main`
     width: min(100%, 680px);
     margin: 0 auto;
     padding: 56px 24px;
@@ -37,7 +37,7 @@ const Page = styled.main`
         }
     }
 `
-const Card = styled.section`
+const SCxCard = styled.section`
     padding: var(--space-6);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-xl);
@@ -48,7 +48,7 @@ const Card = styled.section`
         padding: var(--space-4);
     }
 `
-const Field = styled.div`
+const SCxField = styled.div`
     margin-bottom: var(--space-5);
     label {
         display: block;
@@ -97,14 +97,14 @@ const Field = styled.div`
         color: var(--error);
     }
 `
-const Note = styled.p`
+const SCxNote = styled.p`
     margin: var(--space-4) 0;
     color: var(--text-secondary);
     font-size: var(--font-size-xs);
     line-height: 1.8;
     overflow-wrap: anywhere;
 `
-const Notice = styled.p<{ $error?: boolean }>`
+const SCxNotice = styled.p<{ $error?: boolean }>`
     padding: var(--space-3);
     margin: 0 0 var(--space-4);
     border-radius: var(--radius-md);
@@ -175,7 +175,7 @@ export const Feedback: React.FC = () => {
     )
 
     return (
-        <Page>
+        <SCxPage>
             <header>
                 <BrandLogo size={48} />
                 <div>
@@ -183,14 +183,16 @@ export const Feedback: React.FC = () => {
                     <p>告诉我们遇到的问题，或分享你的建议。</p>
                 </div>
             </header>
-            <Card aria-label="提交意见反馈">
+            <SCxCard aria-label="提交意见反馈">
                 {success && (
-                    <Notice role="status">反馈已提交，感谢你的反馈。</Notice>
+                    <SCxNotice role="status">
+                        反馈已提交，感谢你的反馈。
+                    </SCxNotice>
                 )}
                 {failure && (
-                    <Notice role="alert" $error>
+                    <SCxNotice role="alert" $error>
                         {failure}
-                    </Notice>
+                    </SCxNotice>
                 )}
                 <form
                     onSubmit={event => void handleSubmit(event)}
@@ -198,7 +200,7 @@ export const Feedback: React.FC = () => {
                     aria-busy={pending}
                     data-sentry-block
                 >
-                    <Field>
+                    <SCxField>
                         <label htmlFor="feedback-message">
                             反馈内容 <span>必填</span>
                         </label>
@@ -237,8 +239,8 @@ export const Feedback: React.FC = () => {
                                 {errors.message}
                             </small>
                         )}
-                    </Field>
-                    <Field>
+                    </SCxField>
+                    <SCxField>
                         <label htmlFor="feedback-email">
                             联系邮箱 <span>选填，方便回复</span>
                         </label>
@@ -274,12 +276,12 @@ export const Feedback: React.FC = () => {
                                 {errors.replyEmail}
                             </small>
                         )}
-                    </Field>
-                    <Note>
+                    </SCxField>
+                    <SCxNote>
                         反馈将发送至 kidrue.me@gmail.com，并附带扩展版本{" "}
                         {EXTENSION_INFO.version}
                         ，方便定位问题。
-                    </Note>
+                    </SCxNote>
                     <Button
                         htmlType="submit"
                         size="lg"
@@ -289,8 +291,8 @@ export const Feedback: React.FC = () => {
                         {pending ? "正在提交…" : "提交反馈"}
                     </Button>
                 </form>
-            </Card>
-        </Page>
+            </SCxCard>
+        </SCxPage>
     )
 }
 

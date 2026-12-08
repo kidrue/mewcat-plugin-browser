@@ -1,8 +1,9 @@
 import React from "react"
 
 import { DailyActivity } from "./DailyActivity"
-import { ActivityMetrics, ActivitySection, fmt, Metric, Muted } from "./styles"
+import * as SC from "./styles"
 import type { DeviceActivityOverviewProps } from "./types"
+import { fmt } from "./utils"
 
 export const DeviceActivityOverview: React.FC<DeviceActivityOverviewProps> = ({
     data,
@@ -11,16 +12,16 @@ export const DeviceActivityOverview: React.FC<DeviceActivityOverviewProps> = ({
 }) => {
     const firstDay = data?.days[0]?.day
     return (
-        <ActivitySection aria-label="设备使用统计">
+        <SC.ActivitySection aria-label="设备使用统计">
             <h3>设备使用统计</h3>
             {data && firstDay ? (
                 <>
                     {firstDay > from && (
-                        <Muted>
+                        <SC.Muted>
                             所选区间内仅从 {firstDay}（UTC）起有统计覆盖。
-                        </Muted>
+                        </SC.Muted>
                     )}
-                    <ActivityMetrics>
+                    <SC.ActivityMetrics>
                         {(
                             [
                                 [
@@ -57,24 +58,24 @@ export const DeviceActivityOverview: React.FC<DeviceActivityOverviewProps> = ({
                                 ]
                             ] as const
                         ).map(([label, value, note]) => (
-                            <Metric key={label}>
+                            <SC.Metric key={label}>
                                 <span>{label}</span>
                                 <strong>{fmt(value)}</strong>
                                 <small>{note}</small>
-                            </Metric>
+                            </SC.Metric>
                         ))}
-                    </ActivityMetrics>
+                    </SC.ActivityMetrics>
                     <DailyActivity days={data.days} />
                 </>
             ) : data ? (
-                <Muted role="status">
+                <SC.Muted role="status">
                     所选区间超出设备使用统计的覆盖范围。
-                </Muted>
+                </SC.Muted>
             ) : (
-                <Muted role="status">
+                <SC.Muted role="status">
                     {loading ? "正在读取设备使用统计…" : "设备使用统计暂不可用"}
-                </Muted>
+                </SC.Muted>
             )}
-        </ActivitySection>
+        </SC.ActivitySection>
     )
 }

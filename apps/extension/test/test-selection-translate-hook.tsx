@@ -32,14 +32,14 @@ const { useSelectionTranslate } = await import(
     "../src/hooks/useSelectionTranslate"
 )
 
-let latestHook: ReturnType<typeof useSelectionTranslate<HTMLDivElement>>
+let latestHook: ReturnType<typeof useSelectionTranslate>
 
 function Harness({
     configOverrides = {}
 }: {
     configOverrides?: Partial<typeof defaultExtensionConfig>
 }) {
-    const hook = useSelectionTranslate<HTMLDivElement>({
+    const hook = useSelectionTranslate({
         config: {
             ...defaultExtensionConfig,
             isSelectedTranslate: true,
@@ -51,7 +51,6 @@ function Harness({
 
     return (
         <div>
-            <div data-testid="dot" ref={hook.dotRef} />
             <div data-testid="panel" ref={hook.containerRef} />
         </div>
     )
@@ -202,73 +201,18 @@ await act(async () => {
 
 await dragSelect(0, 9)
 
-assert.equal(
-    latestHook!.state.isDotVisible,
-    false,
-    "Dot mode must stay disabled on configured sites"
-)
+assert.equal(latestHook!.state.isVisible, false, "禁用网站应隐藏工具栏")
 
 await act(async () => {
     root.render(<Harness configOverrides={{ selectionTriggerMode: "dot" }} />)
 })
 await dragSelect(10, 21)
-assert.equal(latestHook!.state.text, "translation")
-assert.equal(latestHook!.state.isDotVisible, true)
-assert.equal(latestHook!.state.isVisible, false)
-
-const dot = shadowRoot.querySelector<HTMLElement>("[data-testid=dot]")
-assert.ok(dot)
-await act(async () => {
-    dot.dispatchEvent(
-        new window.MouseEvent("mousedown", { bubbles: true, composed: true })
-    )
-    dot.dispatchEvent(
-        new window.MouseEvent("mouseup", { bubbles: true, composed: true })
-    )
-})
-assert.equal(
-    latestHook!.state.isDotVisible,
-    true,
-    "Clicks composed through the Shadow DOM dot must stay internal"
-)
-
-await act(async () => {
-    root.render(<Harness />)
-})
-assert.equal(
-    latestHook!.state.isDotVisible,
-    false,
-    "Changing away from dot mode must remove a stale trigger dot"
-)
-
-await act(async () => {
-    root.render(<Harness configOverrides={{ selectionTriggerMode: "dot" }} />)
-})
-await dragSelect(22, 27)
-assert.equal(latestHook!.state.isDotVisible, true)
-await act(async () => {
-    latestHook!.actions.onDotClick()
-})
-assert.equal(latestHook!.state.isVisible, true)
-assert.equal(latestHook!.state.isDotVisible, false)
-
-await act(async () => {
-    root.render(
-        <Harness
-            configOverrides={{
-                selectionTriggerMode: "dot",
-                selectionInteractionMode: "hover"
-            }}
-        />
-    )
-})
+assert.equal(latestHook!.state.isVisible, true, "原圆点配置应直接显示工具栏")
+assert.equal(latestHook!.state.action, undefined, "显示工具栏无需请求翻译")
+await act(async () => latestHook!.actions.selectAction("translate"))
+assert.equal(latestHook!.state.action, "translate")
 await dragSelect(0, 9)
-assert.equal(latestHook!.state.text, "Selection")
-assert.equal(latestHook!.state.isDotVisible, true)
-await act(async () => {
-    latestHook!.actions.onDotHover()
-})
-assert.equal(latestHook!.state.isVisible, true)
+assert.equal(latestHook!.state.action, undefined, "新选区应重置操作")
 
 await act(async () => {
     document.dispatchEvent(
@@ -286,7 +230,6 @@ await act(async () => {
 })
 await dragSelect(10, 21)
 assert.equal(latestHook!.state.isVisible, false)
-assert.equal(latestHook!.state.isDotVisible, false)
 await act(async () => {
     document.dispatchEvent(
         new window.KeyboardEvent("keyup", { key: "Shift", bubbles: true })

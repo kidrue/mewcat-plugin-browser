@@ -4,20 +4,9 @@ import { OptionsCardGrid } from "@/components/OptionsPageLayout"
 
 import { AnalysisStatus } from "./AnalysisStatus"
 import { Languages } from "./Languages"
-import {
-    Button,
-    Card,
-    fmt,
-    Metric,
-    Metrics,
-    Mono,
-    Muted,
-    percent,
-    relative,
-    Row,
-    TableScroll
-} from "./styles"
+import * as SC from "./styles"
 import type { OverviewProps } from "./types"
+import { fmt, percent, relative } from "./utils"
 
 export const Overview: React.FC<OverviewProps> = ({ data }) => {
     const [measure, setMeasure] = useState<"requests" | "characters">(
@@ -30,7 +19,7 @@ export const Overview: React.FC<OverviewProps> = ({ data }) => {
     )
     return (
         <>
-            <Metrics>
+            <SC.Metrics>
                 {[
                     [
                         "翻译与生成调用",
@@ -53,36 +42,36 @@ export const Overview: React.FC<OverviewProps> = ({ data }) => {
                         "按已验证设备去重"
                     ]
                 ].map(([label, value, note]) => (
-                    <Metric key={label}>
+                    <SC.Metric key={label}>
                         <span>{label}</span>
                         <strong>{value}</strong>
                         <small>{note}</small>
-                    </Metric>
+                    </SC.Metric>
                 ))}
-            </Metrics>
+            </SC.Metrics>
             <OptionsCardGrid>
-                <Card $artwork="analyticsTrends">
-                    <Row>
+                <SC.Card $artwork="analyticsTrends">
+                    <SC.Row>
                         <h3>每日趋势</h3>
-                        <Button
+                        <SC.Button
                             type="button"
                             aria-pressed={measure === "requests"}
                             onClick={() => setMeasure("requests")}
                         >
                             调用
-                        </Button>
-                        <Button
+                        </SC.Button>
+                        <SC.Button
                             type="button"
                             aria-pressed={measure === "characters"}
                             onClick={() => setMeasure("characters")}
                         >
                             字符
-                        </Button>
-                    </Row>
-                    <Muted>
+                        </SC.Button>
+                    </SC.Row>
+                    <SC.Muted>
                         UTC 日界 · 对应北京时间
                         08:00，仅补齐已知覆盖范围内的空日期。
-                    </Muted>
+                    </SC.Muted>
                     {data.days.length ? (
                         <>
                             <svg
@@ -147,7 +136,7 @@ export const Overview: React.FC<OverviewProps> = ({ data }) => {
                             </svg>
                             <details>
                                 <summary>查看精确数据</summary>
-                                <TableScroll>
+                                <SC.TableScroll>
                                     <table>
                                         <caption>UTC 每日统计</caption>
                                         <thead>
@@ -162,89 +151,91 @@ export const Overview: React.FC<OverviewProps> = ({ data }) => {
                                                 <tr key={day.day}>
                                                     <td>{day.day}</td>
                                                     <td>
-                                                        <Mono>
+                                                        <SC.Mono>
                                                             {fmt(day.requests)}
-                                                        </Mono>
+                                                        </SC.Mono>
                                                     </td>
                                                     <td>
-                                                        <Mono>
+                                                        <SC.Mono>
                                                             {fmt(
                                                                 day.characters
                                                             )}
-                                                        </Mono>
+                                                        </SC.Mono>
                                                     </td>
                                                 </tr>
                                             ))}
                                         </tbody>
                                     </table>
-                                </TableScroll>
+                                </SC.TableScroll>
                             </details>
                         </>
                     ) : (
-                        <Muted>此区间暂无已采集的趋势数据</Muted>
+                        <SC.Muted>此区间暂无已采集的趋势数据</SC.Muted>
                     )}
-                </Card>
-                <Card $artwork="analyticsLanguages">
+                </SC.Card>
+                <SC.Card $artwork="analyticsLanguages">
                     <h3>常用语言</h3>
                     <Languages items={data.languages} />
-                    <Muted>仅已执行的翻译具有语言信息，展示前 20 项。</Muted>
-                </Card>
+                    <SC.Muted>
+                        仅已执行的翻译具有语言信息，展示前 20 项。
+                    </SC.Muted>
+                </SC.Card>
             </OptionsCardGrid>
             <OptionsCardGrid>
-                <Card $artwork="analyticsServices">
+                <SC.Card $artwork="analyticsServices">
                     <h3>服务表现</h3>
-                    <TableScroll>
+                    <SC.TableScroll>
                         <table>
                             <tbody>
                                 <tr>
                                     <th>平均耗时</th>
                                     <td>
-                                        <Mono>
+                                        <SC.Mono>
                                             {fmt(data.totals.averageDurationMs)}{" "}
                                             ms
-                                        </Mono>
+                                        </SC.Mono>
                                     </td>
                                 </tr>
                                 <tr>
                                     <th>p95 耗时</th>
                                     <td>
-                                        <Mono>
+                                        <SC.Mono>
                                             {fmt(data.p95DurationMs)} ms
-                                        </Mono>
+                                        </SC.Mono>
                                     </td>
                                 </tr>
                                 <tr>
                                     <th>已知输入 / 输出 token</th>
                                     <td>
-                                        <Mono>
+                                        <SC.Mono>
                                             {fmt(data.totals.promptTokens)} /{" "}
                                             {fmt(data.totals.completionTokens)}
-                                        </Mono>
+                                        </SC.Mono>
                                     </td>
                                 </tr>
                             </tbody>
                         </table>
-                    </TableScroll>
-                    <Muted>
+                    </SC.TableScroll>
+                    <SC.Muted>
                         token 仅汇总供应商报告值，未知用量不计为精确零费用。
                         {data.p95UnavailableReason &&
                             `p95 暂不可用：${data.p95UnavailableReason}`}
-                    </Muted>
+                    </SC.Muted>
                     <h4 style={{ marginTop: 20 }}>翻译错误分布</h4>
                     {data.errors.length ? (
                         data.errors.map(error => (
-                            <Muted key={error.code}>
-                                <Mono>{error.code}</Mono> ·{" "}
+                            <SC.Muted key={error.code}>
+                                <SC.Mono>{error.code}</SC.Mono> ·{" "}
                                 {fmt(error.requests)} 次
-                            </Muted>
+                            </SC.Muted>
                         ))
                     ) : (
-                        <Muted>保留的调用明细中暂无翻译错误</Muted>
+                        <SC.Muted>保留的调用明细中暂无翻译错误</SC.Muted>
                     )}
-                </Card>
-                <Card $artwork="analyticsDevices">
+                </SC.Card>
+                <SC.Card $artwork="analyticsDevices">
                     <AnalysisStatus data={data.analysis} />
-                </Card>
+                </SC.Card>
             </OptionsCardGrid>
         </>
     )

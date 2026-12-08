@@ -8,20 +8,9 @@ import { copyDeviceId } from "./clipboard"
 import { DeviceActivityProfile } from "./DeviceActivityProfile"
 import { DeviceId } from "./DeviceId"
 import { Languages } from "./Languages"
-import {
-    Alert,
-    Button,
-    Card,
-    Dialog,
-    fmt,
-    localTime,
-    Metric,
-    Metrics,
-    Muted,
-    percent,
-    Row
-} from "./styles"
+import * as SC from "./styles"
 import type { ProfileProps } from "./types"
+import { fmt, localTime, percent } from "./utils"
 
 export const Profile: React.FC<ProfileProps> = ({
     clientId,
@@ -46,7 +35,7 @@ export const Profile: React.FC<ProfileProps> = ({
     }, [])
     const profile = data?.operation === "profile" ? data : null
     return createPortal(
-        <Dialog
+        <SC.Dialog
             ref={dialog}
             aria-labelledby="analytics-profile-title"
             onCancel={onClose}
@@ -62,52 +51,54 @@ export const Profile: React.FC<ProfileProps> = ({
                 }
             }}
         >
-            <Row style={{ justifyContent: "space-between" }}>
+            <SC.Row style={{ justifyContent: "space-between" }}>
                 <div>
-                    <Muted>固定近 30 天画像 · 不随列表日期变化</Muted>
+                    <SC.Muted>固定近 30 天画像 · 不随列表日期变化</SC.Muted>
                     <h2 id="analytics-profile-title">设备详情</h2>
                 </div>
-                <Button type="button" onClick={onClose} autoFocus>
+                <SC.Button type="button" onClick={onClose} autoFocus>
                     关闭
-                </Button>
-            </Row>
+                </SC.Button>
+            </SC.Row>
             <p>
                 <DeviceId clientId={clientId} />
             </p>
-            <Row>
-                <Button
+            <SC.Row>
+                <SC.Button
                     type="button"
                     onClick={() => {
                         void copyDeviceId(clientId).then(setCopied)
                     }}
                 >
                     复制设备 ID
-                </Button>
+                </SC.Button>
                 <span role="status">{copied}</span>
-            </Row>
+            </SC.Row>
             {error && (
-                <Alert role="alert">
+                <SC.Alert role="alert">
                     {error.message}
-                    <Button type="button" onClick={refresh}>
+                    <SC.Button type="button" onClick={refresh}>
                         重试
-                    </Button>
-                </Alert>
+                    </SC.Button>
+                </SC.Alert>
             )}
-            {loading && !profile && <Muted role="status">正在读取画像…</Muted>}
+            {loading && !profile && (
+                <SC.Muted role="status">正在读取画像…</SC.Muted>
+            )}
             {profile && (
                 <>
-                    <Card $artwork="analyticsDevices">
+                    <SC.Card $artwork="analyticsDevices">
                         <h3>{profile.client.name}</h3>
-                        <Muted>
+                        <SC.Muted>
                             注册于 {localTime(profile.client.createdAt)} ·{" "}
                             {profile.client.revokedAt ? "已撤销" : "正常"}
-                        </Muted>
-                        <Muted>
+                        </SC.Muted>
+                        <SC.Muted>
                             最近保留调用：{localTime(profile.lastObservedCall)}
-                        </Muted>
-                    </Card>
+                        </SC.Muted>
+                    </SC.Card>
                     <DeviceActivityProfile clientId={clientId} />
-                    <Metrics>
+                    <SC.Metrics>
                         {[
                             [
                                 "近 7 天业务调用",
@@ -123,16 +114,16 @@ export const Profile: React.FC<ProfileProps> = ({
                             ],
                             ["近 30 天活跃天数", fmt(profile.activeDaysLast30)]
                         ].map(([label, value]) => (
-                            <Metric key={label}>
+                            <SC.Metric key={label}>
                                 {label}
                                 <strong>{value}</strong>
-                            </Metric>
+                            </SC.Metric>
                         ))}
-                    </Metrics>
-                    <Card $artwork="analyticsLanguages">
+                    </SC.Metrics>
+                    <SC.Card $artwork="analyticsLanguages">
                         <h3>行为与语言</h3>
                         <Languages items={profile.languages} />
-                        <Muted>
+                        <SC.Muted>
                             活跃时段（UTC）：
                             {profile.activeHoursUtc.length
                                 ? profile.activeHoursUtc
@@ -142,28 +133,28 @@ export const Profile: React.FC<ProfileProps> = ({
                                       )
                                       .join(" · ")
                                 : "暂无"}
-                        </Muted>
+                        </SC.Muted>
                         {profile.errors.map(item => (
-                            <Muted key={item.code}>
+                            <SC.Muted key={item.code}>
                                 {item.code}：{fmt(item.requests)} 次
-                            </Muted>
+                            </SC.Muted>
                         ))}
-                    </Card>
-                    <Card $artwork="analyticsRecords">
+                    </SC.Card>
+                    <SC.Card $artwork="analyticsRecords">
                         <AnalysisStatus data={profile.analysis} />
                         {profile.topics.length > 0 && (
                             <>
                                 <h4>近期翻译主题</h4>
                                 {profile.topics.map(item => (
-                                    <Muted key={item.topic}>
+                                    <SC.Muted key={item.topic}>
                                         {item.topic} · {percent(item.share)} ·{" "}
                                         {fmt(item.samples)} 样本
-                                    </Muted>
+                                    </SC.Muted>
                                 ))}
                             </>
                         )}
                         {profile.keywords.length > 0 && (
-                            <Muted>
+                            <SC.Muted>
                                 关键词：
                                 {profile.keywords
                                     .map(
@@ -171,16 +162,16 @@ export const Profile: React.FC<ProfileProps> = ({
                                             `${item.keyword} (${fmt(item.samples)})`
                                     )
                                     .join("、")}
-                            </Muted>
+                            </SC.Muted>
                         )}
-                        <Muted>
+                        <SC.Muted>
                             主题反映近期翻译内容倾向，不代表用户身份或自述。
-                        </Muted>
-                    </Card>
-                    <Button type="button" onClick={() => onCalls(clientId)}>
+                        </SC.Muted>
+                    </SC.Card>
+                    <SC.Button type="button" onClick={() => onCalls(clientId)}>
                         查看该设备调用记录
-                    </Button>
-                    <Muted>
+                    </SC.Button>
+                    <SC.Muted>
                         画像截至 {localTime(profile.asOf)}
                         ；数据仅来自此后端收到的调用。
                         {(!profile.coverage.aggregateComplete ||
@@ -188,10 +179,10 @@ export const Profile: React.FC<ProfileProps> = ({
                             " 部分历史数据覆盖不足，未观察的历史不代表没有调用。"}{" "}
                         最早观察日：
                         {profile.coverage.earliestObservedDay ?? "暂无"}。
-                    </Muted>
+                    </SC.Muted>
                 </>
             )}
-        </Dialog>,
+        </SC.Dialog>,
         document.body
     )
 }

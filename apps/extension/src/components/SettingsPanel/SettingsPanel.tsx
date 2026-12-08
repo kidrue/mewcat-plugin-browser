@@ -30,38 +30,7 @@ import SummaryPageButton from "../SummaryPageButton"
 import CustomToggle from "../Switch"
 import Tooltip from "../Tooltip"
 import { GearPath } from "./GearPath"
-import {
-    ActionRow,
-    ArrowIcon,
-    AvailabilityHint,
-    Header,
-    HeaderActions,
-    HeaderInfo,
-    HeaderLogo,
-    HeaderMascot,
-    HeaderSubtitle,
-    HeaderTitle,
-    HeaderVersion,
-    HelpIcon,
-    LanguageBox,
-    LanguageLabel,
-    LanguageLabelRight,
-    LanguageRow,
-    ListItem,
-    ListItemLabel,
-    ModelSelectWrapper,
-    MoreActions,
-    PanelContainer,
-    PopupBackdrop,
-    PopupIconButton,
-    PopupPortrait,
-    PopupScenery,
-    ReadingActions,
-    RepositoryLink,
-    Section,
-    SettingsButton,
-    SummaryInfo
-} from "./styles"
+import * as SC from "./styles"
 import type { SettingsPanelProps } from "./types"
 
 export const SettingsPanel: React.FC<SettingsPanelProps> = ({
@@ -189,31 +158,33 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
     )
 
     return (
-        <PanelContainer $variant={variant}>
+        <SC.PanelContainer $variant={variant}>
             {variant === "embedded" && (
-                <PopupScenery aria-hidden="true">
-                    <PopupBackdrop />
-                </PopupScenery>
+                <SC.PopupScenery aria-hidden="true">
+                    <SC.PopupBackdrop />
+                </SC.PopupScenery>
             )}
-            <Header>
-                <HeaderLogo size={40} />
-                <HeaderInfo>
-                    <HeaderTitle>
+            <SC.Header>
+                <SC.HeaderLogo size={40} />
+                <SC.HeaderInfo>
+                    <SC.HeaderTitle>
                         译趣喵
                         {variant === "embedded" && (
                             <>
                                 {" "}
-                                <HeaderVersion>
+                                <SC.HeaderVersion>
                                     {EXTENSION_INFO.version}
-                                </HeaderVersion>
+                                </SC.HeaderVersion>
                             </>
                         )}
-                    </HeaderTitle>
-                    <HeaderSubtitle>晴空来信 · 智能翻译助手</HeaderSubtitle>
-                </HeaderInfo>
+                    </SC.HeaderTitle>
+                    <SC.HeaderSubtitle>
+                        晴空来信 · 智能翻译助手
+                    </SC.HeaderSubtitle>
+                </SC.HeaderInfo>
                 {variant === "embedded" && (
                     <>
-                        <RepositoryLink
+                        <SC.RepositoryLink
                             as="a"
                             href={EXTENSION_INFO.repositoryUrl}
                             target="_blank"
@@ -222,48 +193,48 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                             title="在新标签页打开 GitHub 项目"
                         >
                             <GitHubIcon />
-                        </RepositoryLink>
-                        <HeaderActions>
+                        </SC.RepositoryLink>
+                        <SC.HeaderActions>
                             <FeedbackButton iconOnly />
-                            <PopupIconButton
+                            <SC.PopupIconButton
                                 type="button"
                                 aria-label="高级设置"
                                 title="高级设置"
                                 onClick={handleOpenSettings}
                             >
                                 <GearPath />
-                            </PopupIconButton>
-                        </HeaderActions>
+                            </SC.PopupIconButton>
+                        </SC.HeaderActions>
                     </>
                 )}
                 {variant === "embedded" ? (
-                    <PopupPortrait aria-hidden="true">
+                    <SC.PopupPortrait aria-hidden="true">
                         <SkyMascot />
-                    </PopupPortrait>
+                    </SC.PopupPortrait>
                 ) : (
-                    <HeaderMascot />
+                    <SC.HeaderMascot />
                 )}
-            </Header>
-            <Section>
-                <ListItem>
-                    <ListItemLabel>启用划词翻译</ListItemLabel>
+            </SC.Header>
+            <SC.Section>
+                <SC.ListItem>
+                    <SC.ListItemLabel>启用划词翻译</SC.ListItemLabel>
                     <CustomToggle
                         aria-label="启用划词翻译"
                         checked={config.isSelectedTranslate}
                         onChange={handleToggleTranslation}
                     />
-                </ListItem>
-                <ListItem>
-                    <ListItemLabel>
+                </SC.ListItem>
+                <SC.ListItem>
+                    <SC.ListItemLabel>
                         AI 智能上下文
                         <Tooltip
                             content="结合网页上下文提升翻译效果，支持 mewCat 自有服务或已配置的 LLM。mewCat 会发送限长网页上下文并计入额度；开启后可能增加翻译时长。"
                             position="top"
                             width={200}
                         >
-                            <HelpIcon>?</HelpIcon>
+                            <SC.HelpIcon>?</SC.HelpIcon>
                         </Tooltip>
-                    </ListItemLabel>
+                    </SC.ListItemLabel>
                     <CustomToggle
                         aria-label="AI 智能上下文"
                         checked={
@@ -272,26 +243,26 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                         disabled={!contextAvailable}
                         onChange={handleToggleContext}
                     />
-                </ListItem>
-                <ListItem>
-                    <SummaryInfo>
-                        <ListItemLabel>
+                </SC.ListItem>
+                <SC.ListItem>
+                    <SC.SummaryInfo>
+                        <SC.ListItemLabel>
                             自动总结页面
                             <Tooltip
                                 content="总结与翻译使用同一模型，页面内容将发送到当前所选翻译模型，请确认内容适合发送。"
                                 position="top"
                                 width={220}
                             >
-                                <HelpIcon>?</HelpIcon>
+                                <SC.HelpIcon>?</SC.HelpIcon>
                             </Tooltip>
-                        </ListItemLabel>
+                        </SC.ListItemLabel>
                         {!hasUsableGenerativeModel && (
-                            <AvailabilityHint role="status">
+                            <SC.AvailabilityHint role="status">
                                 {PAGE_SUMMARY_UNAVAILABLE_MESSAGE}
                                 开关状态会保留。
-                            </AvailabilityHint>
+                            </SC.AvailabilityHint>
                         )}
-                    </SummaryInfo>
+                    </SC.SummaryInfo>
                     <CustomToggle
                         aria-label="自动总结页面"
                         checked={
@@ -301,9 +272,9 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                         disabled={!hasUsableGenerativeModel}
                         onChange={handleTogglePageSummary}
                     />
-                </ListItem>
-                <ListItem>
-                    <ListItemLabel>总是翻译此网站</ListItemLabel>
+                </SC.ListItem>
+                <SC.ListItem>
+                    <SC.ListItemLabel>总是翻译此网站</SC.ListItemLabel>
                     <CustomToggle
                         aria-label="总是翻译此网站"
                         checked={Boolean(isAlwayTranslateSite)}
@@ -323,10 +294,10 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                             }
                         }}
                     />
-                </ListItem>
-                <ListItem>
-                    <ListItemLabel>翻译服务</ListItemLabel>
-                    <ModelSelectWrapper>
+                </SC.ListItem>
+                <SC.ListItem>
+                    <SC.ListItemLabel>翻译服务</SC.ListItemLabel>
+                    <SC.ModelSelectWrapper>
                         <NativeSelect
                             aria-label="翻译服务"
                             value={String(config.currentModel)}
@@ -335,13 +306,13 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                             placeholder="选择服务"
                             size="sm"
                         />
-                    </ModelSelectWrapper>
-                </ListItem>
-            </Section>
+                    </SC.ModelSelectWrapper>
+                </SC.ListItem>
+            </SC.Section>
 
-            <LanguageRow>
-                <LanguageBox>
-                    <LanguageLabel>网页语言</LanguageLabel>
+            <SC.LanguageRow>
+                <SC.LanguageBox>
+                    <SC.LanguageLabel>网页语言</SC.LanguageLabel>
                     <NativeSelect
                         aria-label="网页语言"
                         value={
@@ -363,8 +334,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                         placeholder="检测中..."
                         size="sm"
                     />
-                </LanguageBox>
-                <ArrowIcon aria-hidden="true">
+                </SC.LanguageBox>
+                <SC.ArrowIcon aria-hidden="true">
                     <svg
                         viewBox="0 0 24 24"
                         fill="none"
@@ -373,9 +344,9 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                     >
                         <path d="M5 12h14M12 5l7 7-7 7" />
                     </svg>
-                </ArrowIcon>
-                <LanguageBox>
-                    <LanguageLabelRight>目标语言</LanguageLabelRight>
+                </SC.ArrowIcon>
+                <SC.LanguageBox>
+                    <SC.LanguageLabelRight>目标语言</SC.LanguageLabelRight>
                     <NativeSelect
                         aria-label="目标语言"
                         value={config.targetLanguage}
@@ -384,8 +355,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                         placeholder="选择语言"
                         size="sm"
                     />
-                </LanguageBox>
-                <ReadingActions>
+                </SC.LanguageBox>
+                <SC.ReadingActions>
                     {executePageAction && reading.state?.status !== "idle" && (
                         <p role="status">
                             {reading.state
@@ -397,7 +368,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                                 `，失败 ${reading.state.failed} 段`}
                         </p>
                     )}
-                    <ActionRow>
+                    <SC.ActionRow>
                         {executePageAction && (
                             <Button
                                 htmlType="button"
@@ -419,7 +390,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                             available={hasUsableGenerativeModel}
                             compact
                         />
-                    </ActionRow>
+                    </SC.ActionRow>
                     {!!reading.state?.failed && (
                         <Button
                             htmlType="button"
@@ -431,9 +402,9 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                             重试失败内容
                         </Button>
                     )}
-                </ReadingActions>
+                </SC.ReadingActions>
 
-                <MoreActions>
+                <SC.MoreActions>
                     <summary>更多页面设置与使用引导</summary>
                     <div>
                         {reading.state?.reason && (
@@ -458,15 +429,15 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                             />
                         )}
                     </div>
-                </MoreActions>
-            </LanguageRow>
+                </SC.MoreActions>
+            </SC.LanguageRow>
 
             {variant === "floating" && (
-                <SettingsButton type="button" onClick={handleOpenSettings}>
+                <SC.SettingsButton type="button" onClick={handleOpenSettings}>
                     <GearPath />
                     高级设置
-                </SettingsButton>
+                </SC.SettingsButton>
             )}
-        </PanelContainer>
+        </SC.PanelContainer>
     )
 }

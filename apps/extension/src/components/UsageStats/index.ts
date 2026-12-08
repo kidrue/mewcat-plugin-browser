@@ -10,6 +10,6 @@ export {
     Management,
     Table,
     TableWrap,
-    Total,
-    format
+    Total
 } from "./styles"
+export { format } from "./utils"

@@ -2,15 +2,7 @@ import React from "react"
 
 import { SkyBackdrop } from "@/components/SkyArtwork"
 
-import {
-    Actions,
-    Artwork,
-    Description,
-    Intro,
-    IntroHeading,
-    IntroIcon,
-    Title
-} from "./styles"
+import * as SC from "./styles"
 import type { OptionsPageIntroProps } from "./types"
 
 export const OptionsPageIntro: React.FC<OptionsPageIntroProps> = ({
@@ -21,16 +13,16 @@ export const OptionsPageIntro: React.FC<OptionsPageIntroProps> = ({
     children
 }) => {
     return (
-        <Intro>
-            <Artwork aria-hidden="true">
+        <SC.Intro>
+            <SC.Artwork aria-hidden="true">
                 <SkyBackdrop scene={scene} />
-            </Artwork>
-            <IntroHeading>
-                {icon && <IntroIcon kind={icon} />}
-                <Title>{title}</Title>
-            </IntroHeading>
-            <Description>{description}</Description>
-            {children && <Actions>{children}</Actions>}
-        </Intro>
+            </SC.Artwork>
+            <SC.IntroHeading>
+                {icon && <SC.IntroIcon kind={icon} />}
+                <SC.Title>{title}</SC.Title>
+            </SC.IntroHeading>
+            <SC.Description>{description}</SC.Description>
+            {children && <SC.Actions>{children}</SC.Actions>}
+        </SC.Intro>
     )
 }

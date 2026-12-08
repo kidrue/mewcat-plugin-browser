@@ -2,31 +2,35 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import {
     parseSelectionAnalysis,
-    translateSelectedText
+    translateSelectedText,
+    type SelectionAction
 } from "@/features/selection-translation"
 import type { ConceptExplanationInput } from "@/features/translation-services"
 import {
     getSelectedGenerativeModel,
     streamConceptExplanation,
+    summarizeSelection,
     translateText,
     TranslationServiceUnavailableError,
     type TranslationRuntimeConfig
 } from "@/features/translation-services"
 
 export interface SelectionResult {
-    mode: "analyzing" | "translate" | "explain"
+    mode: "analyzing" | SelectionAction
     value: string
     explanation?: string
     loading: boolean
     notice?: string
     error?: string
+    canRetry?: boolean
 }
 
 export function useSelectionTranslation(
     config: TranslationRuntimeConfig,
     { text, pageTitle, context }: ConceptExplanationInput,
     targetLanguage: string,
-    active: boolean
+    active: boolean,
+    action?: SelectionAction
 ) {
     const request = useMemo(
         () => ({
@@ -36,13 +40,14 @@ export function useSelectionTranslation(
             context,
             targetLanguage,
             active,
+            action,
             initial: {
-                mode: "analyzing",
+                mode: action ?? "analyzing",
                 value: "",
                 loading: active && !!text
             } as SelectionResult
         }),
-        [config, text, pageTitle, context, targetLanguage, active]
+        [config, text, pageTitle, context, targetLanguage, active, action]
     )
     const [snapshot, setSnapshot] = useState({
         request,
@@ -101,6 +106,57 @@ export function useSelectionTranslation(
             }
         }
 
+        const generate = async (mode: "summary" | "explain") => {
+            if (!getSelectedGenerativeModel(config)) {
+                publish({
+                    mode,
+                    value: "",
+                    loading: false,
+                    canRetry: false,
+                    error: "请在设置中选择支持文本生成的 AI 模型。"
+                })
+                return
+            }
+            retryTranslation.current = () => void generate(mode)
+            publish({ mode, value: "", loading: true })
+            try {
+                let partial = ""
+                const value =
+                    mode === "summary"
+                        ? await summarizeSelection(config, text, targetLanguage)
+                        : await streamConceptExplanation(
+                              config,
+                              { text, pageTitle, context },
+                              targetLanguage,
+                              {
+                                  signal,
+                                  onDelta: delta => {
+                                      partial += delta
+                                      publish({
+                                          mode,
+                                          value: partial,
+                                          loading: true
+                                      })
+                                  }
+                              }
+                          )
+                if (!value.trim()) {
+                    throw new Error("Empty selection result")
+                }
+                publish({ mode, value, loading: false })
+            } catch {
+                publish({
+                    mode,
+                    value: "",
+                    loading: false,
+                    error:
+                        mode === "summary"
+                            ? "总结失败，请重试"
+                            : "解释失败，请重试"
+                })
+            }
+        }
+
         const run = async () => {
             if (!getSelectedGenerativeModel(config)) {
                 await translate("当前翻译服务不支持术语解释或模型不可用")
@@ -141,9 +197,28 @@ export function useSelectionTranslation(
                 }
             }
         }
-        void run()
+        switch (action) {
+            case "translate":
+                void translate()
+                break
+            case "summary":
+            case "explain":
+                void generate(action)
+                break
+            default:
+                void run()
+        }
         return () => controller.abort()
-    }, [request, active, config, text, pageTitle, context, targetLanguage])
+    }, [
+        request,
+        active,
+        config,
+        text,
+        pageTitle,
+        context,
+        targetLanguage,
+        action
+    ])
 
     const retry = useCallback(() => retryTranslation.current?.(), [])
     return {

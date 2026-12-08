@@ -5,14 +5,7 @@ import { useCallback } from "react"
 
 import Switch from "@/components/Switch"
 
-import {
-    ModelItem,
-    ModelItemActions,
-    ModelItemContent,
-    ModelItemSubtitle,
-    ModelItemTitle,
-    StatusDot
-} from "./styles"
+import * as SC from "./styles"
 import type { TranslationModelListItemProps } from "./types"
 
 export const TranslationModelListItem: React.FC<
@@ -43,7 +36,7 @@ export const TranslationModelListItem: React.FC<
         (model.params.isOfficial === false ? "自定义" : "官方")
 
     return (
-        <ModelItem
+        <SC.ModelItem
             key={model.type}
             {...attributes}
             {...listeners}
@@ -52,18 +45,18 @@ export const TranslationModelListItem: React.FC<
             $selected={isSelected}
             style={style}
         >
-            <StatusDot $enabled={isEnabled} />
-            <ModelItemContent>
-                <ModelItemTitle>{model.name}</ModelItemTitle>
-                <ModelItemSubtitle>{subtitle}</ModelItemSubtitle>
-            </ModelItemContent>
-            <ModelItemActions onClick={handleSwitchClick}>
+            <SC.StatusDot $enabled={isEnabled} />
+            <SC.ModelItemContent>
+                <SC.ModelItemTitle>{model.name}</SC.ModelItemTitle>
+                <SC.ModelItemSubtitle>{subtitle}</SC.ModelItemSubtitle>
+            </SC.ModelItemContent>
+            <SC.ModelItemActions onClick={handleSwitchClick}>
                 <Switch
                     checked={isEnabled}
                     onChange={onToggleEnabled}
                     size="sm"
                 />
-            </ModelItemActions>
-        </ModelItem>
+            </SC.ModelItemActions>
+        </SC.ModelItem>
     )
 }

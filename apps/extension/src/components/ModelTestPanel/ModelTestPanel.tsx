@@ -4,25 +4,7 @@ import Button from "@/components/Button"
 import { translateModelBatch } from "@/features/translation-services"
 import { AiRole } from "@/types"
 
-import {
-    SCxContainer,
-    SCxDuration,
-    SCxErrorText,
-    SCxModelName,
-    SCxProgressBar,
-    SCxProgressFill,
-    SCxProgressText,
-    SCxResultItem,
-    SCxResultLeft,
-    SCxResultRight,
-    SCxResultsContainer,
-    SCxResultText,
-    SCxStatusBadge,
-    SCxSummary,
-    SCxSummaryItem,
-    SCxSummaryLabel,
-    SCxSummaryValue
-} from "./styles"
+import * as SC from "./styles"
 import type { ModelTestPanelProps, ModelTestResult, TestSummary } from "./types"
 
 export const ModelTestPanel: React.FC<ModelTestPanelProps> = ({
@@ -155,89 +137,89 @@ export const ModelTestPanel: React.FC<ModelTestPanelProps> = ({
     const summary = results.length > 0 ? generateTestSummary(results) : null
 
     return (
-        <SCxContainer>
+        <SC.Container>
             <Button onClick={handleTest} disabled={testing} type="primary">
                 {testing ? "测试中..." : "一键测试所有模型"}
             </Button>
 
             {testing && (
                 <>
-                    <SCxProgressBar>
-                        <SCxProgressFill progress={progress} />
-                    </SCxProgressBar>
-                    <SCxProgressText>
+                    <SC.ProgressBar>
+                        <SC.ProgressFill progress={progress} />
+                    </SC.ProgressBar>
+                    <SC.ProgressText>
                         正在测试: {current} / {total}
-                    </SCxProgressText>
+                    </SC.ProgressText>
                 </>
             )}
             {summary && (
-                <SCxSummary>
-                    <SCxSummaryItem>
-                        <SCxSummaryLabel>总模型数</SCxSummaryLabel>
-                        <SCxSummaryValue type="normal">
+                <SC.Summary>
+                    <SC.SummaryItem>
+                        <SC.SummaryLabel>总模型数</SC.SummaryLabel>
+                        <SC.SummaryValue type="normal">
                             {summary.total}
-                        </SCxSummaryValue>
-                    </SCxSummaryItem>
-                    <SCxSummaryItem>
-                        <SCxSummaryLabel>成功</SCxSummaryLabel>
-                        <SCxSummaryValue type="success">
+                        </SC.SummaryValue>
+                    </SC.SummaryItem>
+                    <SC.SummaryItem>
+                        <SC.SummaryLabel>成功</SC.SummaryLabel>
+                        <SC.SummaryValue type="success">
                             {summary.success}
-                        </SCxSummaryValue>
-                    </SCxSummaryItem>
-                    <SCxSummaryItem>
-                        <SCxSummaryLabel>失败</SCxSummaryLabel>
-                        <SCxSummaryValue type="error">
+                        </SC.SummaryValue>
+                    </SC.SummaryItem>
+                    <SC.SummaryItem>
+                        <SC.SummaryLabel>失败</SC.SummaryLabel>
+                        <SC.SummaryValue type="error">
                             {summary.failed}
-                        </SCxSummaryValue>
-                    </SCxSummaryItem>
-                    <SCxSummaryItem>
-                        <SCxSummaryLabel>平均耗时</SCxSummaryLabel>
-                        <SCxSummaryValue type="normal">
+                        </SC.SummaryValue>
+                    </SC.SummaryItem>
+                    <SC.SummaryItem>
+                        <SC.SummaryLabel>平均耗时</SC.SummaryLabel>
+                        <SC.SummaryValue type="normal">
                             {summary.averageDuration.toFixed(0)}ms
-                        </SCxSummaryValue>
-                    </SCxSummaryItem>
+                        </SC.SummaryValue>
+                    </SC.SummaryItem>
                     {summary.fastestModel && (
-                        <SCxSummaryItem>
-                            <SCxSummaryLabel>最快模型</SCxSummaryLabel>
-                            <SCxSummaryValue type="normal">
+                        <SC.SummaryItem>
+                            <SC.SummaryLabel>最快模型</SC.SummaryLabel>
+                            <SC.SummaryValue type="normal">
                                 {summary.fastestModel.modelName}
-                            </SCxSummaryValue>
-                        </SCxSummaryItem>
+                            </SC.SummaryValue>
+                        </SC.SummaryItem>
                     )}
-                </SCxSummary>
+                </SC.Summary>
             )}
 
             {results.length > 0 && (
-                <SCxResultsContainer>
+                <SC.ResultsContainer>
                     {results.map(result => (
-                        <SCxResultItem
+                        <SC.ResultItem
                             key={result.model}
                             success={result.success}
                         >
-                            <SCxResultLeft>
-                                <SCxModelName>{result.modelName}</SCxModelName>
+                            <SC.ResultLeft>
+                                <SC.ModelName>{result.modelName}</SC.ModelName>
                                 {result.success ? (
-                                    <SCxResultText>
+                                    <SC.ResultText>
                                         {result.translatedText}
-                                    </SCxResultText>
+                                    </SC.ResultText>
                                 ) : (
-                                    <SCxErrorText>{result.error}</SCxErrorText>
+                                    <SC.ErrorText>{result.error}</SC.ErrorText>
                                 )}
-                            </SCxResultLeft>
-                            <SCxResultRight>
-                                <SCxStatusBadge success={result.success}>
+                            </SC.ResultLeft>
+                            <SC.ResultRight>
+                                <SC.StatusBadge success={result.success}>
                                     {result.success ? "成功" : "失败"}
-                                </SCxStatusBadge>
+                                </SC.StatusBadge>
                                 {result.duration !== undefined && (
-                                    <SCxDuration>
+                                    <SC.Duration>
                                         {result.duration}ms
-                                    </SCxDuration>
+                                    </SC.Duration>
                                 )}
-                            </SCxResultRight>
-                        </SCxResultItem>
+                            </SC.ResultRight>
+                        </SC.ResultItem>
                     ))}
-                </SCxResultsContainer>
+                </SC.ResultsContainer>
             )}
-        </SCxContainer>
+        </SC.Container>
     )
 }

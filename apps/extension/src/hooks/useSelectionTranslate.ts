@@ -1,11 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import {
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState
+} from "react"
 
+import type { SelectionAction } from "@/features/selection-translation"
 import {
     calculatePosition,
     getSelectionContext,
     getSelectionSnapshot,
     hasSelectionChanged,
-    isSelectionUiEvent
+    isSelectionUiEvent,
+    positionSelectionToolbar
 } from "@/utils/dom"
 import type { SelectionSnapshot } from "@/utils/dom"
 
@@ -18,13 +26,10 @@ export interface SelectionState {
         top: number
         left: number
     }
-    textRect?: DOMRect
+    cardPosition?: { top: number; left: number }
+    offscreen?: boolean
     isVisible: boolean
-    isDotVisible: boolean
-    triggerDot?: {
-        x: number
-        y: number
-    }
+    action?: SelectionAction
 }
 
 export interface UseSelectionTranslateOptions {
@@ -33,11 +38,13 @@ export interface UseSelectionTranslateOptions {
 
 // 划词翻译 Hook
 // 根据配置处理不同的触发模式和交互方式
-export function useSelectionTranslate<T extends HTMLElement>({
+export function useSelectionTranslate({
     config
 }: UseSelectionTranslateOptions) {
     const triggerMode = config.selectionTriggerMode
-    const dotRef = useRef<T>(null)
+    const rangeRef = useRef<Range | null>(null)
+    const pointerRef = useRef({ fromStart: false, dx: 0, dy: 0 })
+    const cardRef = useRef<HTMLElement>(null)
     const containerRef = useRef<HTMLDivElement>(null)
     const ignoreMouseUpRef = useRef(false)
     const [pinned, setPinned] = useState(false)
@@ -51,8 +58,7 @@ export function useSelectionTranslate<T extends HTMLElement>({
         text: "",
         context: "",
         position: { top: 0, left: 0 },
-        isVisible: false,
-        isDotVisible: false
+        isVisible: false
     })
 
     // 检查当前网站是否被禁用
@@ -101,31 +107,86 @@ export function useSelectionTranslate<T extends HTMLElement>({
     const computeRect = useCallback(() => {
         setState(prev => {
             const container = containerRef.current
-            if (!prev.textRect || !container) {
+            if (!container) {
                 return prev
             }
-            const position = calculatePosition(
-                prev.textRect,
-                container.getBoundingClientRect()
+            const range = rangeRef.current
+            if (!range || !prev.isVisible) {
+                return prev
+            }
+            const bounds = range.getBoundingClientRect()
+            const fragments = Array.from(range.getClientRects?.() ?? []).filter(
+                rect => rect.width && rect.height
             )
+            const { fromStart, dx, dy } = pointerRef.current
+            const edge = (fromStart ? fragments[0] : fragments.at(-1)) ?? bounds
+            const x = (fromStart ? edge.left : edge.right) + dx
+            const y = edge.top + dy
+            const bar = container.getBoundingClientRect()
+            const position = positionSelectionToolbar(x, y, bar)
+            const card = cardRef.current
+            const cardPosition = card
+                ? calculatePosition(
+                      new DOMRect(
+                          position.left,
+                          position.top,
+                          bar.width,
+                          bar.height
+                      ),
+                      card.getBoundingClientRect()
+                  )
+                : undefined
+            const offscreen =
+                !pinnedRef.current &&
+                (bounds.bottom <= 0 || bounds.top >= window.innerHeight)
+
+            if (
+                prev.position.top === position.top &&
+                prev.position.left === position.left &&
+                prev.cardPosition?.left === cardPosition?.left &&
+                prev.cardPosition?.top === cardPosition?.top &&
+                prev.offscreen === offscreen
+            ) {
+                return prev
+            }
             return {
                 ...prev,
-                position
+                position,
+                cardPosition,
+                offscreen
             }
         })
     }, [])
 
     const settingSelection = useCallback(
-        (snapshot?: SelectionSnapshot | null) => {
-            snapshot ??= getSelectionSnapshot(window.getSelection())
+        (snapshot: SelectionSnapshot | null, event: MouseEvent) => {
             if (!snapshot || !containerRef.current) {
                 return null
             }
+            const selection = window.getSelection()
+            if (!selection?.rangeCount) {
+                return null
+            }
+            const range = selection.getRangeAt(0)
+            rangeRef.current = range
+            const fromStart =
+                selection.focusNode === range.startContainer &&
+                selection.focusOffset === range.startOffset
+            const fragments = Array.from(range.getClientRects?.() ?? []).filter(
+                rect => rect.width && rect.height
+            )
+            const edge =
+                (fromStart ? fragments[0] : fragments.at(-1)) ?? snapshot.rect
+            pointerRef.current = {
+                fromStart,
+                dx: event.clientX - (fromStart ? edge.left : edge.right),
+                dy: event.clientY - edge.top
+            }
             setState(prev => ({
                 ...prev,
+                action: undefined,
                 text: snapshot.text,
-                context: getSelectionContext(snapshot),
-                textRect: snapshot.rect
+                context: getSelectionContext(snapshot)
             }))
             return snapshot.text
         },
@@ -137,60 +198,59 @@ export function useSelectionTranslate<T extends HTMLElement>({
         if (!shouldTrigger()) {
             return
         }
-        computeRect()
         setState(prev => {
-            if (!prev.text || !prev.textRect) {
+            if (!prev.text) {
                 return prev
             }
             return {
                 ...prev,
-                isVisible: true,
-                isDotVisible: false
+                isVisible: true
             }
         })
-    }, [computeRect, shouldTrigger])
+    }, [shouldTrigger])
 
-    // 显示触发点
-    const showTriggerDot = useCallback((x: number, y: number) => {
-        setState(prev => {
-            return {
-                ...prev,
-                triggerDot: { x, y },
-                isDotVisible: true,
-                isVisible: false
-            }
-        })
+    const selectAction = useCallback((action: SelectionAction) => {
+        setState(prev => (prev.isVisible ? { ...prev, action } : prev))
     }, [])
+
+    useLayoutEffect(() => {
+        if (!state.isVisible || !containerRef.current) {
+            return
+        }
+        computeRect()
+        const observer =
+            typeof ResizeObserver === "undefined"
+                ? undefined
+                : new ResizeObserver(computeRect)
+        observer?.observe(containerRef.current)
+        if (cardRef.current) {
+            observer?.observe(cardRef.current)
+        }
+        window.addEventListener("resize", computeRect)
+        window.addEventListener("scroll", computeRect, true)
+        return () => {
+            observer?.disconnect()
+            window.removeEventListener("resize", computeRect)
+            window.removeEventListener("scroll", computeRect, true)
+        }
+    }, [state.isVisible, state.text, state.action, pinned, computeRect])
 
     // 隐藏所有
     const hideAll = useCallback(() => {
+        rangeRef.current = null
         pinnedRef.current = false
         setPinned(false)
         setState(prev => ({
             ...prev,
             text: "",
             context: "",
-            textRect: undefined,
+            cardPosition: undefined,
+            offscreen: false,
             position: { top: 0, left: 0 },
             isVisible: false,
-            isDotVisible: false,
-            triggerDot: undefined
+            action: undefined
         }))
     }, [])
-
-    // 点击触发点
-    const onDotClick = useCallback(() => {
-        if (state.text) {
-            showTranslatePanel()
-        }
-    }, [state.text, showTranslatePanel])
-
-    // 悬停触发点
-    const onDotHover = useCallback(() => {
-        if (state.text && config.selectionInteractionMode === "hover") {
-            showTranslatePanel()
-        }
-    }, [state.text, config.selectionInteractionMode, showTranslatePanel])
 
     // 监听键盘事件
     useEffect(() => {
@@ -244,7 +304,7 @@ export function useSelectionTranslate<T extends HTMLElement>({
             selectionAtMouseDownRef.current = getSelectionSnapshot(
                 window.getSelection()
             )
-            if (isSelectionUiEvent(e, [containerRef.current, dotRef.current])) {
+            if (isSelectionUiEvent(e, [containerRef.current])) {
                 ignoreMouseUpRef.current = true
                 return
             }
@@ -254,7 +314,7 @@ export function useSelectionTranslate<T extends HTMLElement>({
             hideAll()
         }
 
-        const handleMouseUp = (e: MouseEvent) => {
+        const handleMouseUp = (event: MouseEvent) => {
             if (pinnedRef.current) {
                 return
             }
@@ -275,11 +335,13 @@ export function useSelectionTranslate<T extends HTMLElement>({
             }
 
             // 仅在本次鼠标操作产生新选区时计算位置
-            const selectedText = settingSelection(currentSelection)
-            if (selectedText) {
-                // 判断类型决定是否打开
-                triggerMode === "direct" && showTranslatePanel()
-                triggerMode === "dot" && showTriggerDot(e.clientX, e.clientY)
+            const selectedText = settingSelection(currentSelection, event)
+            if (
+                selectedText &&
+                triggerMode !== "shift" &&
+                triggerMode !== "ctrl"
+            ) {
+                showTranslatePanel()
             }
         }
 
@@ -295,7 +357,6 @@ export function useSelectionTranslate<T extends HTMLElement>({
         showTranslatePanel,
         hideAll,
         settingSelection,
-        showTriggerDot,
         triggerMode,
         shouldTrigger,
         config.isSelectedTranslate
@@ -305,40 +366,18 @@ export function useSelectionTranslate<T extends HTMLElement>({
     useEffect(() => {
         if (!shouldTrigger()) {
             hideAll()
-            return
         }
-        if (triggerMode !== "dot") {
-            setState(prev => {
-                if (!prev.isDotVisible && !prev.triggerDot) {
-                    return prev
-                }
-                return {
-                    ...prev,
-                    isDotVisible: false,
-                    triggerDot: undefined
-                }
-            })
-        }
-    }, [hideAll, shouldTrigger, triggerMode])
+    }, [hideAll, shouldTrigger])
 
     return {
         pinned,
         state,
-        dotRef,
         containerRef,
+        cardRef,
         actions: {
             togglePinned,
             hideAll,
-            onDotClick,
-            onDotHover,
-            showTranslatePanel,
-            onComputeRect: computeRect
-        },
-        config: {
-            isEnabled: config.isSelectedTranslate,
-            triggerMode: config.selectionTriggerMode || "direct",
-            interactionMode: config.selectionInteractionMode || "click",
-            isCurrentSiteDisabled: isCurrentSiteDisabled()
+            selectAction
         }
     }
 }

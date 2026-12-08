@@ -1,6 +1,6 @@
 import React from "react"
 
-import { FeatureCardContainer, FeatureCardGrid } from "./styles"
+import * as SC from "./styles"
 import type { OptionsFeatureCardsProps } from "./types"
 
 export const OptionsFeatureCards: React.FC<OptionsFeatureCardsProps> = ({
@@ -8,10 +8,10 @@ export const OptionsFeatureCards: React.FC<OptionsFeatureCardsProps> = ({
     children
 }) => {
     return (
-        <FeatureCardContainer>
-            <FeatureCardGrid role="group" aria-label={label}>
+        <SC.FeatureCardContainer>
+            <SC.FeatureCardGrid role="group" aria-label={label}>
                 {children}
-            </FeatureCardGrid>
-        </FeatureCardContainer>
+            </SC.FeatureCardGrid>
+        </SC.FeatureCardContainer>
     )
 }

@@ -70,4 +70,4 @@
 
 ## 设计素材
 
-晴空来信界面使用 `src/public/assets/sky-letter/` 中的运行时插画，通过 `SkyArtwork` 解析路径。复用插画和动效时可参考[素材预览](ui-previews/sky-post-office/materials-preview.html)、[插画提示词](ui-previews/sky-post-office/options-assets.md)和[三花猫加载动效](ui-previews/running-cat-motion.md)。
+晴空来信界面使用 `src/public/assets/sky-letter/` 中的运行时插画，通过 `SkyArtwork` 解析路径。视觉规范、素材预览、插画与动效说明统一从 [UI 风格指南](ui-stytle.md) 查阅。

@@ -1,12 +1,31 @@
 import * as React from "react"
+import { styled } from "styled-components"
 
 import FormRow from "@/components/FormRow"
 import NativeSelect from "@/components/NativeSelect"
 import { getOfficialEndpointOptions } from "@/features/model-management"
 import { AiModel_Platform_Enum } from "@/types/aiModel"
 
-import { ConfigurationError, TokenPlanNote } from "./styles"
 import type { BailianOfficialEndpointFieldsProps } from "./types"
+
+const SCxTokenPlanNote = styled.div`
+    padding: var(--space-3);
+    border: 1px solid var(--border-light);
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-normal);
+
+    a {
+        color: var(--primary-color);
+    }
+`
+
+const SCxConfigurationError = styled.div`
+    color: var(--error);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-normal);
+`
 
 export const BailianOfficialEndpointFields: React.FC<
     BailianOfficialEndpointFieldsProps
@@ -41,12 +60,12 @@ export const BailianOfficialEndpointFields: React.FC<
                 />
             </FormRow>
             {hasInvalidEndpoint && (
-                <ConfigurationError role="alert">
+                <SCxConfigurationError role="alert">
                     当前官方通道配置无效，请重新选择官方通道或切换为自定义地址。
-                </ConfigurationError>
+                </SCxConfigurationError>
             )}
             {isTokenPlan && (
-                <TokenPlanNote role="note">
+                <SCxTokenPlanNote role="note">
                     Token Plan
                     仅适用于阿里云公布的使用范围。浏览器翻译扩展可能属于不支持的自定义应用程序，存在订阅被暂停或
                     API Key 被封禁的风险。请使用当前地区的 sk-sp- 专属 API
@@ -58,7 +77,7 @@ export const BailianOfficialEndpointFields: React.FC<
                     >
                         查看官方使用范围
                     </a>
-                </TokenPlanNote>
+                </SCxTokenPlanNote>
             )}
         </>
     )

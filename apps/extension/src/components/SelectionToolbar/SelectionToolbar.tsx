@@ -1,9 +1,70 @@
 import type React from "react"
 import { useCallback, useLayoutEffect, useRef, useState } from "react"
+import styled from "styled-components"
 
 import { ActionIcon } from "./ActionIcon"
-import { ActionButton, Actions, Notice } from "./styles"
 import type { SelectionToolbarProps } from "./types"
+
+const SCxActions = styled.div`
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+`
+
+const SCxActionButton = styled.button`
+    width: 30px;
+    height: 30px;
+    padding: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: var(--radius-md, 8px);
+    background: transparent;
+    color: #6f879c;
+    cursor: pointer;
+    transition:
+        color 0.16s ease,
+        background 0.16s ease;
+
+    &:hover:not(:disabled),
+    &[aria-pressed="true"] {
+        color: #2878c8;
+        background: #eaf4fd;
+    }
+    &:focus-visible {
+        outline: 2px solid #2878c8;
+        outline-offset: 2px;
+    }
+    &:disabled {
+        opacity: 0.4;
+        cursor: default;
+    }
+    svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+    }
+`
+
+const SCxNotice = styled.span`
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 1;
+    width: max-content;
+    max-width: 210px;
+    padding: 6px 9px;
+    border-radius: var(--radius-md, 8px);
+    background: #eef7ff;
+    color: #203b57;
+    font-size: 11px;
+    line-height: 1.6;
+    box-shadow: 0 3px 12px rgba(32, 59, 87, 0.12);
+    pointer-events: none;
+`
 
 export const SelectionToolbar: React.FC<SelectionToolbarProps> = ({
     result,
@@ -60,8 +121,8 @@ export const SelectionToolbar: React.FC<SelectionToolbarProps> = ({
     const pinLabel = pinned ? "取消固定" : "固定面板"
 
     return (
-        <Actions role="group" aria-label="划词面板操作">
-            <ActionButton
+        <SCxActions role="group" aria-label="划词面板操作">
+            <SCxActionButton
                 type="button"
                 title={copyLabel}
                 aria-label={copyLabel}
@@ -75,8 +136,8 @@ export const SelectionToolbar: React.FC<SelectionToolbarProps> = ({
                 onClick={() => void copy()}
             >
                 <ActionIcon name={notice === "已复制" ? "check" : "copy"} />
-            </ActionButton>
-            <ActionButton
+            </SCxActionButton>
+            <SCxActionButton
                 type="button"
                 title={pinLabel}
                 aria-label={pinLabel}
@@ -84,16 +145,16 @@ export const SelectionToolbar: React.FC<SelectionToolbarProps> = ({
                 onClick={onTogglePinned}
             >
                 <ActionIcon name="pin" />
-            </ActionButton>
-            <ActionButton
+            </SCxActionButton>
+            <SCxActionButton
                 type="button"
                 title="关闭划词面板"
                 aria-label="关闭划词面板"
                 onClick={onClose}
             >
                 <ActionIcon name="close" />
-            </ActionButton>
-            {notice && <Notice role="status">{notice}</Notice>}
-        </Actions>
+            </SCxActionButton>
+            {notice && <SCxNotice role="status">{notice}</SCxNotice>}
+        </SCxActions>
     )
 }

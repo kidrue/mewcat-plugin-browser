@@ -9,13 +9,7 @@ import { AiRole } from "@/types/config"
 
 import { roleLabels } from "./constants"
 import { PinnedRoleTag } from "./PinnedRoleTag"
-import {
-    AddRoleButton,
-    RoleButton,
-    RoleControls,
-    RoleHint,
-    TagList
-} from "./styles"
+import * as SC from "./styles"
 import type { TranslationRolePickerProps } from "./types"
 import { parsePinnedRoles } from "./utils"
 
@@ -36,9 +30,9 @@ function loadPinnedRoles(): AiRole[] {
 
 function renderAddRoleTrigger(props: React.ComponentPropsWithRef<"button">) {
     return (
-        <AddRoleButton {...props}>
+        <SC.AddRoleButton {...props}>
             <AddIcon />
-        </AddRoleButton>
+        </SC.AddRoleButton>
     )
 }
 
@@ -121,7 +115,7 @@ export const TranslationRolePicker: React.FC<TranslationRolePickerProps> = ({
     }, [])
 
     return (
-        <RoleControls>
+        <SC.RoleControls>
             <Select
                 aria-label="翻译角色"
                 value={value}
@@ -130,15 +124,15 @@ export const TranslationRolePicker: React.FC<TranslationRolePickerProps> = ({
                 disabled={disabled}
                 withinPortal
             />
-            <TagList role="group" aria-label="常用翻译角色">
-                <RoleButton
+            <SC.TagList role="group" aria-label="常用翻译角色">
+                <SC.RoleButton
                     ref={defaultRoleRef}
                     type="button"
                     aria-pressed={value === AiRole.DEFAULT}
                     onClick={selectDefaultRole}
                 >
                     {roleLabels.get(AiRole.DEFAULT)}
-                </RoleButton>
+                </SC.RoleButton>
                 {pinnedRoles.map(role => (
                     <PinnedRoleTag
                         key={role}
@@ -164,17 +158,17 @@ export const TranslationRolePicker: React.FC<TranslationRolePickerProps> = ({
                     placement="bottom-end"
                     withinPortal
                 />
-            </TagList>
+            </SC.TagList>
             {disabled && (
-                <RoleHint>
+                <SC.RoleHint>
                     如需使用其他角色，请在设置中切换到支持角色的翻译服务。
-                </RoleHint>
+                </SC.RoleHint>
             )}
             {storageFailed && (
-                <RoleHint role="status">
+                <SC.RoleHint role="status">
                     常用角色保存失败，本次打开期间仍可使用。
-                </RoleHint>
+                </SC.RoleHint>
             )}
-        </RoleControls>
+        </SC.RoleControls>
     )
 }

@@ -160,8 +160,6 @@ export const ErrorMessage = styled.p`
     font-size: var(--font-size-sm);
 `
 
-export const format = (value: number) => value.toLocaleString("zh-CN")
-
 export const CharacterUsageContent = styled.div`
     display: grid;
     gap: var(--space-4);

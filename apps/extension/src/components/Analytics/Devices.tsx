@@ -1,19 +1,20 @@
 import React from "react"
 
 import { DeviceId } from "./DeviceId"
-import { Card, fmt, Mono, Muted, TableScroll } from "./styles"
+import * as SC from "./styles"
 import type { DevicesProps } from "./types"
+import { fmt } from "./utils"
 
 export const Devices: React.FC<DevicesProps> = ({ data, onProfile }) => {
     return (
-        <Card $artwork="analyticsDevices">
+        <SC.Card $artwork="analyticsDevices">
             <h3>设备画像</h3>
-            <Muted>
+            <SC.Muted>
                 按设备 ID
                 排列区间内有活动记录的设备。业务调用包含注册、额度查询和反馈。
-            </Muted>
+            </SC.Muted>
             {data.items.length ? (
-                <TableScroll>
+                <SC.TableScroll>
                     <table>
                         <thead>
                             <tr>
@@ -37,18 +38,20 @@ export const Devices: React.FC<DevicesProps> = ({ data, onProfile }) => {
                                         >
                                             {item.client.name}
                                         </button>
-                                        <Muted>
+                                        <SC.Muted>
                                             <DeviceId
                                                 clientId={item.client.id}
                                                 truncated
                                             />
-                                        </Muted>
+                                        </SC.Muted>
                                     </td>
                                     <td>
-                                        <Mono>{fmt(item.requests)}</Mono>
+                                        <SC.Mono>{fmt(item.requests)}</SC.Mono>
                                     </td>
                                     <td>
-                                        <Mono>{fmt(item.characters)}</Mono>
+                                        <SC.Mono>
+                                            {fmt(item.characters)}
+                                        </SC.Mono>
                                     </td>
                                     <td>{item.lastObservedDay}</td>
                                     <td>
@@ -70,10 +73,10 @@ export const Devices: React.FC<DevicesProps> = ({ data, onProfile }) => {
                             ))}
                         </tbody>
                     </table>
-                </TableScroll>
+                </SC.TableScroll>
             ) : (
-                <Muted>暂无设备记录</Muted>
+                <SC.Muted>暂无设备记录</SC.Muted>
             )}
-        </Card>
+        </SC.Card>
     )
 }

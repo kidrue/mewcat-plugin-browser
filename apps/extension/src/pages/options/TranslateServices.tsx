@@ -13,7 +13,6 @@ import { nanoid } from "nanoid"
 import { move } from "ramda"
 import * as React from "react"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { styled } from "styled-components"
 
 import {
     ApiKeyInput,
@@ -54,7 +53,6 @@ import {
     updateAiModelConfigAtom,
     updateConfigAtom
 } from "@/state"
-import { hideScrollBar } from "@/styles/scroll"
 import type { AiModel_Platform_Enum } from "@/types"
 import { AiRole, type BaseModel } from "@/types"
 import { MEWCAT_TRANSLATION_PROMPT_MAX_LENGTH } from "@/types/config"
@@ -62,203 +60,7 @@ import { getModelByModelList, isModelThinkingCapable } from "@/utils/llmModel"
 import { Toast, ToastType } from "@/utils/toast"
 
 import { AI_MODEL_UI_LIST } from "./constants"
-
-const ModelListContainer = styled.div`
-    display: grid;
-    grid-template-columns: minmax(230px, 280px) minmax(0, 1fr);
-    align-items: start;
-    gap: var(--space-5);
-    margin-bottom: var(--space-5);
-
-    > * {
-        min-width: 0;
-    }
-
-    /* 窄屏放弃左右分栏：目录在上、配置在下 */
-    @media (max-width: 1100px) {
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-4);
-    }
-`
-
-const ModelDirectory = styled(OptionsSection)`
-    margin-bottom: 0;
-`
-
-const PromptInput = styled.textarea`
-    width: 100%;
-    box-sizing: border-box;
-    resize: vertical;
-    font: inherit;
-    color: var(--text-primary);
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    padding: var(--space-2) var(--space-3);
-`
-
-const ModelSearchInput = styled.input`
-    width: 100%;
-    height: 36px;
-    margin-bottom: var(--space-3);
-    padding: 0 var(--space-3);
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    color: var(--text-primary);
-    font-family: var(--font-family);
-    font-size: var(--font-size-sm);
-    transition: all var(--transition-fast);
-
-    &::placeholder {
-        color: var(--text-tertiary);
-    }
-
-    &:hover {
-        border-color: var(--gray-400);
-    }
-
-    &:focus {
-        outline: none;
-        border-color: var(--primary-color);
-        box-shadow: 0 0 0 3px var(--seal-ring);
-    }
-`
-
-const EmptyModelSearchResult = styled.div`
-    padding: var(--space-4) var(--space-3);
-    border-radius: var(--radius-md);
-    background: var(--bg-tertiary);
-    color: var(--text-secondary);
-    font-size: var(--font-size-sm);
-    text-align: center;
-`
-
-const ModelList = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    max-height: 540px;
-    overflow: auto;
-    padding: 2px;
-    ${hideScrollBar}
-
-    @media (max-width: 1100px) {
-        max-height: 240px;
-    }
-`
-
-const ModelConfigContainer = styled.div`
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-    overflow-wrap: anywhere;
-
-    > section {
-        margin-bottom: 0;
-    }
-`
-
-const ModelHeader = styled.div`
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    margin-bottom: var(--space-3);
-    gap: var(--space-4);
-`
-
-const ModelHeaderContent = styled.div`
-    flex: 1;
-    min-width: 0;
-`
-
-const ModelHeaderActions = styled.div`
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    flex-shrink: 0;
-    padding-top: 2px;
-`
-
-const ModelTitle = styled.h3`
-    margin: 0;
-    font-size: var(--font-size-lg);
-    font-weight: var(--font-weight-semibold);
-    color: var(--text-primary);
-    overflow-wrap: anywhere;
-`
-
-const ModelDescription = styled.p`
-    margin: var(--space-2) 0 0 0;
-    font-size: var(--font-size-sm);
-    color: var(--text-secondary);
-    line-height: var(--line-height-normal);
-`
-
-const ConfigForm = styled.div`
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-`
-
-const SourceToggleGroup = styled.div`
-    display: inline-flex;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-`
-
-const SourceToggleButton = styled.button<{ $active: boolean }>`
-    min-height: 36px;
-    padding: var(--space-2) var(--space-4);
-    border: none;
-    background: ${p =>
-        p.$active ? "var(--primary-color)" : "var(--bg-secondary)"};
-    color: ${p => (p.$active ? "var(--text-inverse)" : "var(--text-primary)")};
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    cursor: pointer;
-    transition: all var(--transition-fast);
-
-    &:hover {
-        background: ${p =>
-            p.$active ? "var(--primary-hover)" : "var(--gray-100)"};
-    }
-
-    &:focus-visible {
-        outline: 2px solid var(--primary-color);
-        outline-offset: -3px;
-    }
-
-    & + & {
-        border-left: 1px solid var(--border-color);
-    }
-`
-
-const RoleHelperText = styled.div`
-    margin-top: var(--space-2);
-    font-size: var(--font-size-xs);
-    color: var(--text-tertiary);
-    line-height: var(--line-height-normal);
-`
-
-const LoadingSpinner = styled.div`
-    display: inline-block;
-    width: 14px;
-    height: 14px;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    border-radius: var(--radius-full);
-    border-top-color: white;
-    animation: spin 0.6s linear infinite;
-
-    @keyframes spin {
-        to {
-            transform: rotate(360deg);
-        }
-    }
-`
+import * as SC from "./styles"
 
 export function hasConfiguredAiModels(aiModelList?: BaseModel[]): boolean {
     return Boolean(aiModelList?.length)
@@ -541,7 +343,7 @@ export const TranslateServices: React.FC = () => {
                 case "loading":
                     return (
                         <>
-                            <LoadingSpinner />
+                            <SC.LoadingSpinner />
                             <span style={{ marginLeft: "8px" }}>测试</span>
                         </>
                     )
@@ -756,14 +558,14 @@ export const TranslateServices: React.FC = () => {
                 )}
             </OptionsSection>
             {hasModels ? (
-                <ModelListContainer>
-                    <ModelDirectory
+                <SC.ModelListContainer>
+                    <SC.ModelDirectory
                         artwork="postcards"
                         title="AI 模型"
                         description="选择模型编辑配置，拖动调整顺序。"
                         rightSection={<AddModel onItemClick={handleAddModel} />}
                     >
-                        <ModelSearchInput
+                        <SC.ModelSearchInput
                             type="search"
                             aria-label="搜索已添加模型"
                             value={modelSearchQuery}
@@ -782,7 +584,7 @@ export const TranslateServices: React.FC = () => {
                                 items={filteredModels.map(model => model.id)}
                                 strategy={verticalListSortingStrategy}
                             >
-                                <ModelList>
+                                <SC.ModelList>
                                     {filteredModels.map(model => (
                                         <TranslationModelListItem
                                             key={model.id}
@@ -805,15 +607,15 @@ export const TranslateServices: React.FC = () => {
                                         />
                                     ))}
                                     {filteredModels.length === 0 && (
-                                        <EmptyModelSearchResult role="status">
+                                        <SC.EmptyModelSearchResult role="status">
                                             未找到匹配的模型
-                                        </EmptyModelSearchResult>
+                                        </SC.EmptyModelSearchResult>
                                     )}
-                                </ModelList>
+                                </SC.ModelList>
                             </SortableContext>
                         </DndContext>
-                    </ModelDirectory>
-                    <ModelConfigContainer>
+                    </SC.ModelDirectory>
+                    <SC.ModelConfigContainer>
                         {currentModelData && (
                             <>
                                 <OptionsSection
@@ -821,18 +623,18 @@ export const TranslateServices: React.FC = () => {
                                     title="连接配置"
                                     description="设置服务通道、请求地址与访问凭据。"
                                 >
-                                    <ModelHeader>
-                                        <ModelHeaderContent>
-                                            <ModelTitle>
+                                    <SC.ModelHeader>
+                                        <SC.ModelHeaderContent>
+                                            <SC.ModelTitle>
                                                 {currentModelData.name}
-                                            </ModelTitle>
-                                            <ModelDescription>
+                                            </SC.ModelTitle>
+                                            <SC.ModelDescription>
                                                 {
                                                     currentModelConfig?.description
                                                 }
-                                            </ModelDescription>
-                                        </ModelHeaderContent>
-                                        <ModelHeaderActions>
+                                            </SC.ModelDescription>
+                                        </SC.ModelHeaderContent>
+                                        <SC.ModelHeaderActions>
                                             <Button
                                                 type="primary"
                                                 size="sm"
@@ -869,15 +671,15 @@ export const TranslateServices: React.FC = () => {
                                             >
                                                 删除模型
                                             </Button>
-                                        </ModelHeaderActions>
-                                    </ModelHeader>
-                                    <ConfigForm>
+                                        </SC.ModelHeaderActions>
+                                    </SC.ModelHeader>
+                                    <SC.ConfigForm>
                                         <FormRow
                                             label="模型类型"
                                             description="官方模型使用平台默认请求地址；选择自定义可填写代理或私有部署地址"
                                         >
-                                            <SourceToggleGroup>
-                                                <SourceToggleButton
+                                            <SC.SourceToggleGroup>
+                                                <SC.SourceToggleButton
                                                     type="button"
                                                     $active={isOfficial}
                                                     onClick={() =>
@@ -885,8 +687,8 @@ export const TranslateServices: React.FC = () => {
                                                     }
                                                 >
                                                     官方模型
-                                                </SourceToggleButton>
-                                                <SourceToggleButton
+                                                </SC.SourceToggleButton>
+                                                <SC.SourceToggleButton
                                                     type="button"
                                                     $active={!isOfficial}
                                                     onClick={() =>
@@ -896,8 +698,8 @@ export const TranslateServices: React.FC = () => {
                                                     }
                                                 >
                                                     自定义
-                                                </SourceToggleButton>
-                                            </SourceToggleGroup>
+                                                </SC.SourceToggleButton>
+                                            </SC.SourceToggleGroup>
                                         </FormRow>
                                         <BailianOfficialEndpointFields
                                             model={currentModelData}
@@ -1021,7 +823,7 @@ export const TranslateServices: React.FC = () => {
                                                 )
                                             }
                                         )}
-                                    </ConfigForm>
+                                    </SC.ConfigForm>
                                 </OptionsSection>
                                 {(canExplicitlyConfigureVision(
                                     currentModelData
@@ -1034,7 +836,7 @@ export const TranslateServices: React.FC = () => {
                                         title="模型能力"
                                         description="选择可用模型，并确认图片输入支持。"
                                     >
-                                        <ConfigForm>
+                                        <SC.ConfigForm>
                                             {currentModelData &&
                                                 canExplicitlyConfigureVision(
                                                     currentModelData
@@ -1103,13 +905,13 @@ export const TranslateServices: React.FC = () => {
                                                     />
                                                 </FormRow>
                                             )}
-                                        </ConfigForm>
+                                        </SC.ConfigForm>
                                     </OptionsSection>
                                 )}
                             </>
                         )}
-                    </ModelConfigContainer>
-                </ModelListContainer>
+                    </SC.ModelConfigContainer>
+                </SC.ModelListContainer>
             ) : (
                 <OptionsSection
                     artwork="postcards"
@@ -1170,13 +972,13 @@ export const TranslateServices: React.FC = () => {
                             options={AiRoleOptions}
                             placeholder="选择AI专家角色"
                         />
-                        <RoleHelperText>
+                        <SC.RoleHelperText>
                             {
                                 AiRoleSystemPrompts[
                                     config.aiRole || AiRole.DEFAULT
                                 ]?.split("\n")[0]
                             }
-                        </RoleHelperText>
+                        </SC.RoleHelperText>
                     </FormRow>
                     {config.currentModel === MEWCAT_TRANSLATE_MODEL_ID && (
                         <FormRow
@@ -1184,7 +986,7 @@ export const TranslateServices: React.FC = () => {
                             description="在 AI 角色之外补充翻译要求。离开输入框时保存，留空则只使用角色和默认翻译要求。"
                             controlId="mewcat-translation-prompt"
                         >
-                            <PromptInput
+                            <SC.PromptInput
                                 id="mewcat-translation-prompt"
                                 key={config.mewcatTranslationPrompt ?? ""}
                                 rows={4}

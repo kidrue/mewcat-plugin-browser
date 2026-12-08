@@ -25,7 +25,7 @@ import type {
     TokenUsageStore
 } from "@/features/token-usage"
 
-const Page = styled.div`
+const SCxPage = styled.div`
     display: grid;
     gap: var(--space-6);
 
@@ -34,11 +34,11 @@ const Page = styled.div`
         margin-bottom: 0;
     }
 `
-const Breakdown = styled.div`
+const SCxBreakdown = styled.div`
     color: var(--text-tertiary);
     font-size: var(--font-size-sm);
 `
-const SourceSummary = styled.div`
+const SCxSourceSummary = styled.div`
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-6);
@@ -157,7 +157,7 @@ export const TokenUsage: React.FC = () => {
     }, [])
 
     return (
-        <Page>
+        <SCxPage>
             <OptionsPageIntro
                 scene="archive"
                 icon="ledger"
@@ -173,13 +173,13 @@ export const TokenUsage: React.FC = () => {
                             {loaded && !loadError ? format(counts.total) : "—"}
                             <small>tokens</small>
                         </Total>
-                        <Breakdown>
+                        <SCxBreakdown>
                             {loaded && !loadError
                                 ? `输入 ${format(counts.input)} · 输出 ${format(counts.output)}`
                                 : loadError
                                   ? "统计暂不可用"
                                   : "正在读取本地统计…"}
-                        </Breakdown>
+                        </SCxBreakdown>
                     </Card>
                 ))}
             </Cards>
@@ -189,7 +189,7 @@ export const TokenUsage: React.FC = () => {
                 title="统计来源"
                 description="优先采用 API 返回的用量；未提供时，使用本地估算。占比按当前保留记录的 token 总量计算。"
             >
-                <SourceSummary aria-label="统计来源占比">
+                <SCxSourceSummary aria-label="统计来源占比">
                     <div>
                         <strong>
                             API 返回{" "}
@@ -208,7 +208,7 @@ export const TokenUsage: React.FC = () => {
                         </strong>
                         <p>根据输入与输出内容估算，可能与服务商账单不同。</p>
                     </div>
-                </SourceSummary>
+                </SCxSourceSummary>
             </OptionsSection>
             <OptionsSection
                 artwork="archive"
@@ -321,6 +321,6 @@ export const TokenUsage: React.FC = () => {
                     </ErrorMessage>
                 )}
             </OptionsSection>
-        </Page>
+        </SCxPage>
     )
 }

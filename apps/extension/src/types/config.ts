@@ -68,10 +68,10 @@ export interface ExtensionConfig {
     maxTextLengthPerRequest?: number
 
     // 划词翻译相关配置
-    /** 划词触发模式（直接、点按钮、shift、ctrl） */
+    /** 划词工具栏触发方式，旧值 dot 与 direct 等效。 */
     selectionTriggerMode: "direct" | "dot" | "shift" | "ctrl"
 
-    /** 划词交互模式（点击或悬停） */
+    /** 为兼容旧版配置保留的圆点交互设置。 */
     selectionInteractionMode?: "click" | "hover"
 
     /** 禁用划词翻译的网站列表 */

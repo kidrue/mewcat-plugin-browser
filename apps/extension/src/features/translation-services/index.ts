@@ -8,6 +8,7 @@ export {
     getSelectedGenerativeModel,
     hasAITranslationEnabled,
     streamConceptExplanation,
+    summarizeSelection,
     testConfiguredModel,
     translateBatch,
     translateText

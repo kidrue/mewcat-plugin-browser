@@ -1,9 +1,20 @@
 import React from "react"
+import styled from "styled-components"
 
-import { RUNNING_CAT_SVG } from "@/utils/runningCat"
+import { RUNNING_CAT_CSS, RUNNING_CAT_SVG } from "@/utils/runningCat"
 
-import { SCxLoadingContainer } from "./styles"
 import type { LoadingDotsProps } from "./types"
+
+const SCxLoadingContainer = styled.span`
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    vertical-align: middle;
+    line-height: 0;
+
+    ${RUNNING_CAT_CSS.replace(/\.mewcat-running-cat/g, "&")}
+`
 
 /** 保留原组件接口，让所有使用加载点的界面统一显示奔跑小猫。 */
 export const LoadingDots: React.FC<LoadingDotsProps> = ({

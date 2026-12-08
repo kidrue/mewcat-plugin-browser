@@ -22,6 +22,6 @@ export {
     Page,
     Row,
     Tabs,
-    Toolbar,
-    localTime
+    Toolbar
 } from "./styles"
+export { localTime } from "./utils"

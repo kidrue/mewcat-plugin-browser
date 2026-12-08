@@ -1,16 +1,7 @@
 import React, { useCallback, useState } from "react"
 
 import Icon from "../Icon"
-import {
-    AddIcon,
-    SCxAddButton,
-    SCxAddForm,
-    SCxDeleteButton,
-    SCxInput,
-    SCxListContainer,
-    SCxListItem,
-    SCxListItemText
-} from "./styles"
+import * as SC from "./styles"
 import type { UrlManagerProps } from "./types"
 
 export const UrlManager: React.FC<UrlManagerProps> = ({
@@ -48,40 +39,40 @@ export const UrlManager: React.FC<UrlManagerProps> = ({
 
     return (
         <div className={className}>
-            <SCxListContainer>
+            <SC.ListContainer>
                 {urls.length > 0 ? (
                     urls.map((url, index) => (
-                        <SCxListItem key={index}>
-                            <SCxListItemText>{url}</SCxListItemText>
-                            <SCxDeleteButton
+                        <SC.ListItem key={index}>
+                            <SC.ListItemText>{url}</SC.ListItemText>
+                            <SC.DeleteButton
                                 onClick={() => handleDeleteUrl(index)}
                                 title="删除"
                             >
                                 <Icon name="delete" size={14} />
-                            </SCxDeleteButton>
-                        </SCxListItem>
+                            </SC.DeleteButton>
+                        </SC.ListItem>
                     ))
                 ) : (
-                    <SCxListItem>
-                        <SCxListItemText className="empty">
+                    <SC.ListItem>
+                        <SC.ListItemText className="empty">
                             {emptyText}
-                        </SCxListItemText>
-                    </SCxListItem>
+                        </SC.ListItemText>
+                    </SC.ListItem>
                 )}
-            </SCxListContainer>
-            <SCxAddForm>
-                <SCxInput
+            </SC.ListContainer>
+            <SC.AddForm>
+                <SC.Input
                     type="text"
                     placeholder={placeholder}
                     value={newUrl}
                     onChange={e => setNewUrl(e.target.value)}
                     onKeyDown={handleKeyDown}
                 />
-                <SCxAddButton disabled={!newUrl.trim()} onClick={handleAddUrl}>
-                    <AddIcon />
+                <SC.AddButton disabled={!newUrl.trim()} onClick={handleAddUrl}>
+                    <SC.AddIcon />
                     添加
-                </SCxAddButton>
-            </SCxAddForm>
+                </SC.AddButton>
+            </SC.AddForm>
         </div>
     )
 }

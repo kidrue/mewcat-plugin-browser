@@ -34,7 +34,7 @@ for (const path of [
 
 const productionStyleSources = [
     "src/styles/scroll.ts",
-    "src/contents/TranslationControlCenter.tsx"
+    "src/contents/styles.ts"
 ]
     .map(read)
     .join("\n")

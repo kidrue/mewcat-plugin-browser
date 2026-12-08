@@ -7,6 +7,8 @@
 - 应用：`apps/extension`（WXT / Vite / React）、`apps/service`（Fastify / Prisma）。
 - 共享包：`packages/mewcat-protocol`、`packages/mewcat-client`，通过 `workspace:*` 引用。
 - 扩展特有规则见 `apps/extension/AGENTS.md`。
+- 项目 UI 风格统一维护在 [ui-stytle.md](apps/extension/docs/ui-stytle.md)，新增或调整界面时遵循该指南。
+- React 的 CSS-in-JS 统一遵循[样式编写约定](apps/extension/AGENTS.md#css-in-js)。
 - 修改代码后执行 `pnpm format`，完成相关检查后再声称任务完成。
 - Commit 标题和正文使用简体中文，保留 Conventional Commits 类型、作用域和代码标识符。
 

@@ -2,14 +2,19 @@ import styled from "styled-components"
 
 import { UI_FONT_FAMILY } from "@/constants/fonts"
 
-export const SCxContainer = styled.div`
+export const Container = styled.div`
     font-family: ${UI_FONT_FAMILY};
-    padding: 8px;
+    padding: 12px 16px 16px;
     color: #203b57;
     position: relative;
     width: 100%;
     max-height: 360px;
-    min-height: 100px;
+    gap: 10px;
+    background: linear-gradient(
+        150deg,
+        rgba(234, 246, 255, 0.62),
+        rgba(255, 255, 255, 0.96) 70%
+    );
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -17,23 +22,24 @@ export const SCxContainer = styled.div`
     box-sizing: border-box;
 `
 
-export const SCxTranslationContent = styled.div`
+export const TranslationContent = styled.div`
     min-width: 0;
-    min-height: 84px;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
 `
 
-export const SCxText = styled.div.withConfig({
+export const Text = styled.div.withConfig({
     shouldForwardProp: prop => !(prop === "loading")
 })<{ loading: boolean }>`
     min-width: 0;
     width: 100%;
     position: relative;
     box-sizing: border-box;
-    padding: 4px 0 8px;
+    padding: 4px 20px 4px 12px;
+    border-inline-start: 3px solid #80b7e1;
     font-size: 15px;
     font-weight: 400;
     line-height: 1.8;
@@ -43,29 +49,29 @@ export const SCxText = styled.div.withConfig({
     transition: opacity 0.2s ease;
 `
 
-export const SCxErrorText = styled.div`
+export const ErrorText = styled.div`
     font-size: 14px;
     font-weight: 500;
     line-height: 1.6;
     color: #b84c5a;
 `
 
-export const SCxLoadingContainer = styled.div`
+export const LoadingContainer = styled.div`
     width: 100%;
-    height: 100px;
+    min-height: 50px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
 `
 
-export const SCxLoadingText = styled.span`
+export const LoadingText = styled.span`
     font-size: 12px;
     color: #6f879c;
     font-weight: 500;
 `
 
-export const SCxRetryButton = styled.button`
+export const RetryButton = styled.button`
     height: 28px;
     padding: 0 12px;
     border: 1px solid #2878c8;
@@ -86,11 +92,16 @@ export const SCxRetryButton = styled.button`
     }
 `
 
-export const SCxExplanationText = styled.div`
+export const ExplanationText = styled.div`
     min-width: 0;
     color: #203b57;
-    font-size: 13px;
-    line-height: 1.7;
+    font-size: 14px;
+    line-height: 1.8;
+    padding-inline-start: 12px;
+    border-inline-start: 3px solid #80b7e1;
+    li::marker {
+        color: #2878c8;
+    }
     overflow-wrap: anywhere;
 
     h1,
@@ -183,8 +194,29 @@ export const SCxExplanationText = styled.div`
     }
 `
 
-export const SCxAiNotice = styled.div`
+export const AiNotice = styled.div`
     margin-top: 8px;
     color: #6f879c;
     font-size: 10px;
+`
+
+export const Source = styled.details`
+    font-size: 12px;
+    color: #526d82;
+    summary {
+        cursor: pointer;
+        width: fit-content;
+    }
+    summary:focus-visible {
+        outline: 2px solid #2878c8;
+    }
+    blockquote {
+        margin: 6px 0 0;
+        padding: 8px 10px;
+        border-radius: var(--radius-md);
+        background: rgba(221, 238, 250, 0.55);
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+    }
 `

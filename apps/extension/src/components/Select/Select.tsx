@@ -13,19 +13,7 @@ import {
 import React, { useCallback, useId, useRef, useState } from "react"
 
 import { EMPTY_VALUES } from "./constants"
-import {
-    ArrowIcon,
-    Checkbox,
-    Dropdown,
-    EmptyResult,
-    Option,
-    OptionList,
-    SearchHeader,
-    SearchInput,
-    SelectButton,
-    SelectContainer,
-    SelectText
-} from "./styles"
+import * as SC from "./styles"
 import type { SelectOption, SelectProps } from "./types"
 
 export const Select: React.FC<SelectProps> = ({
@@ -117,12 +105,12 @@ export const Select: React.FC<SelectProps> = ({
     }
 
     return (
-        <SelectContainer ref={containerRef} $customTrigger={!!renderTrigger}>
+        <SC.SelectContainer ref={containerRef} $customTrigger={!!renderTrigger}>
             {renderTrigger ? (
                 renderTrigger(triggerProps)
             ) : (
-                <SelectButton {...triggerProps}>
-                    <SelectText>
+                <SC.SelectButton {...triggerProps}>
+                    <SC.SelectText>
                         {multiple
                             ? selectedValues.length > 0
                                 ? `已选择 ${selectedValues.length} 项`
@@ -130,8 +118,8 @@ export const Select: React.FC<SelectProps> = ({
                             : selectedOption
                               ? selectedOption.label
                               : placeholder}
-                    </SelectText>
-                    <ArrowIcon $isOpen={isOpen && !disabled}>
+                    </SC.SelectText>
+                    <SC.ArrowIcon $isOpen={isOpen && !disabled}>
                         <svg
                             viewBox="0 0 24 24"
                             fill="none"
@@ -140,8 +128,8 @@ export const Select: React.FC<SelectProps> = ({
                         >
                             <path d="M6 9l6 6 6-6" />
                         </svg>
-                    </ArrowIcon>
-                </SelectButton>
+                    </SC.ArrowIcon>
+                </SC.SelectButton>
             )}
 
             {isOpen && !disabled && (
@@ -152,14 +140,14 @@ export const Select: React.FC<SelectProps> = ({
                         context={context}
                         initialFocus={searchRef}
                     >
-                        <Dropdown
+                        <SC.Dropdown
                             ref={refs.setFloating}
                             style={floatingStyles}
                             {...getFloatingProps()}
                             width={resolvedDropdownWidth}
                         >
-                            <SearchHeader>
-                                <SearchInput
+                            <SC.SearchHeader>
+                                <SC.SearchInput
                                     ref={searchRef}
                                     type="search"
                                     aria-label={searchPlaceholder}
@@ -186,8 +174,8 @@ export const Select: React.FC<SelectProps> = ({
                                         }
                                     }}
                                 />
-                            </SearchHeader>
-                            <OptionList
+                            </SC.SearchHeader>
+                            <SC.OptionList
                                 id={listId}
                                 role="listbox"
                                 aria-label={ariaLabel ?? placeholder}
@@ -198,7 +186,7 @@ export const Select: React.FC<SelectProps> = ({
                                         ? selectedValues.includes(option.value)
                                         : option.value === value
                                     return (
-                                        <Option
+                                        <SC.Option
                                             key={String(option.value)}
                                             type="button"
                                             role="option"
@@ -235,27 +223,27 @@ export const Select: React.FC<SelectProps> = ({
                                             }}
                                         >
                                             {multiple && (
-                                                <Checkbox
+                                                <SC.Checkbox
                                                     $checked={isSelected}
                                                     aria-hidden="true"
                                                 >
                                                     {isSelected ? "✓" : ""}
-                                                </Checkbox>
+                                                </SC.Checkbox>
                                             )}
                                             {option.label}
-                                        </Option>
+                                        </SC.Option>
                                     )
                                 })}
-                            </OptionList>
+                            </SC.OptionList>
                             {filteredOptions.length === 0 && (
-                                <EmptyResult role="status">
+                                <SC.EmptyResult role="status">
                                     {emptyMessage}
-                                </EmptyResult>
+                                </SC.EmptyResult>
                             )}
-                        </Dropdown>
+                        </SC.Dropdown>
                     </FloatingFocusManager>
                 </FloatingPortal>
             )}
-        </SelectContainer>
+        </SC.SelectContainer>
     )
 }

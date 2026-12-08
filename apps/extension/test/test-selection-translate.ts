@@ -9,7 +9,7 @@ import * as domUtils from "../src/utils/dom"
 assert.equal(
     defaultExtensionConfig.selectionTriggerMode,
     "direct",
-    "Fresh installations must translate selected text immediately"
+    "Fresh installations must show selection actions immediately"
 )
 assert.equal(
     NAVIGATION_ITEMS.some(item => item.id === "selection"),
@@ -28,6 +28,8 @@ Object.defineProperty(globalThis, "window", {
 const anchorRect = {
     top: 100,
     left: 300,
+    right: 350,
+    bottom: 120,
     width: 50,
     height: 20
 } as DOMRect
@@ -40,8 +42,19 @@ const panelRect = {
 
 assert.deepEqual(
     domUtils.calculatePosition(anchorRect, panelRect),
-    { top: 136, left: 29 },
+    { top: 128, left: 12 },
     "Selection panels near the right edge must stay inside an 8px viewport margin"
+)
+
+assert.deepEqual(
+    domUtils.positionSelectionToolbar(180, 200, { width: 140, height: 40 } as DOMRect),
+    { left: 110, top: 152 },
+    "工具栏应在松开鼠标的位置居中，底边距松手点 8px"
+)
+assert.deepEqual(
+    domUtils.positionSelectionToolbar(370, 12, { width: 140, height: 40 } as DOMRect),
+    { left: 227, top: 20 },
+    "顶部空间不足时下移，并留出右边距"
 )
 
 const isSelectionUiEvent = (

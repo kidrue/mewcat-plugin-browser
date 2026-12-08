@@ -10,3 +10,5 @@ export {
     notifySelectionTranslationFinished,
     translateSelectedText
 } from "./selectionTranslation"
+
+export type SelectionAction = "translate" | "explain" | "summary"

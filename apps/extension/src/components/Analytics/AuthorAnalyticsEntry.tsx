@@ -1,19 +1,19 @@
 import React from "react"
 
-import { Author } from "./styles"
+import * as SC from "./styles"
 import type { AuthorAnalyticsEntryProps } from "./types"
 
 export const AuthorAnalyticsEntry: React.FC<AuthorAnalyticsEntryProps> = ({
     author
 }) => {
     return (
-        <Author
+        <SC.Author
             type="button"
             onClick={() => {
                 location.hash = "analytics"
             }}
         >
             {author}
-        </Author>
+        </SC.Author>
     )
 }

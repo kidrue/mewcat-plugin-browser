@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="zh-CN">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>划词工具栏 · mewCat 交互预览</title>
+    <style>
+        @font-face {
+            font-family: Chill;
+            src: url("../../src/public/assets/fonts/chill-round-regular.woff2");
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            color: #243d50;
+            background: #f2f7fa;
+            font:
+                16px/1.55 Chill,
+                system-ui,
+                sans-serif;
+        }
+        button {
+            font: inherit;
+            cursor: pointer;
+            color: inherit;
+        }
+        button:focus-visible {
+            outline: 2px solid #2878c8;
+            outline-offset: 2px;
+        }
+        header {
+            height: 60px;
+            background: white;
+            border-bottom: 1px solid #d6e3ec;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 max(5vw, calc((100vw - 880px) / 2));
+            gap: 12px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .brand img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+        }
+        .context {
+            color: #596e80;
+            font-size: 14px;
+        }
+        main {
+            width: min(840px, 92%);
+            margin: 32px auto 70px;
+            background: #fff;
+            border: 1px solid #d8e4ec;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 9px 32px #214b6510;
+        }
+        .cover {
+            background:
+                linear-gradient(
+                    90deg,
+                    #f6fbfff2 5%,
+                    #f6fbffcf 48%,
+                    #f6fbff0a 90%
+                ),
+                url("../../src/public/assets/sky-letter/cloud-coast.png") center
+                    49% / cover;
+            padding: 34px clamp(22px, 6vw, 68px);
+        }
+        .cover small {
+            color: #3e6984;
+            letter-spacing: 0.12em;
+        }
+        .cover h1 {
+            margin: 7px 0 0;
+            font:
+                clamp(30px, 5vw, 50px) / 1.15 Georgia,
+                serif;
+            color: #203c54;
+        }
+        article {
+            max-width: 720px;
+            margin: auto;
+            padding: 24px clamp(22px, 4vw, 54px) 30px;
+            font:
+                clamp(18px, 2vw, 22px) / 1.72 Georgia,
+                serif;
+            color: #304454;
+        }
+        article p {
+            margin: 14px 0 22px;
+        }
+        ::selection {
+            background: #c4e6ff;
+            color: #17364d;
+        }
+        footer {
+            border-top: 1px solid #e0eaf0;
+            background: #fbfdff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px clamp(18px, 4vw, 42px);
+            font-size: 14px;
+            color: #516b7b;
+        }
+        #settings button {
+            flex: none;
+            border: 1px solid #c3d8e6;
+            border-radius: 8px;
+            background: white;
+            padding: 5px 10px;
+        }
+        #bar,
+        #result {
+            position: fixed;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.97);
+            border: 1px solid #bad5e8;
+            box-shadow: 0 5px 16px #355b7730;
+            border-radius: 12px;
+        }
+        #bar {
+            display: flex;
+            gap: 2px;
+            padding: 4px;
+        }
+        #bar[hidden],
+        #result[hidden] {
+            display: none;
+        }
+        #bar button {
+            border: 0;
+            border-radius: 8px;
+            padding: 5px 9px;
+            line-height: 22px;
+            font-size: 14px;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+        #bar button:hover,
+        #bar button[aria-pressed="true"] {
+            background: #e7f3ff;
+            color: #175f9f;
+        }
+        #result {
+            width: min(338px, calc(100vw - 16px));
+            z-index: 1;
+            overflow: auto;
+            overscroll-behavior: contain;
+            background: #fffefa;
+            color: #213d51;
+            border: 1px solid #bcd5e3;
+            border-radius: 15px;
+            box-shadow:
+                0 2px 4px #29485d12,
+                0 12px 34px #254b651f;
+        }
+        #result {
+            --ink: #254d6a;
+            --tint: #e5f1f8;
+            --art: url("../../src/public/assets/sky-letter/sidepanel-post-office.webp");
+        }
+        #result[data-mode="explain"] {
+            --ink: #38625e;
+            --tint: #e3eee9;
+            --art: url("../../src/public/assets/sky-letter/reading-guide.webp");
+        }
+        #result[data-mode="summary"] {
+            --ink: #785538;
+            --tint: #f5e8d5;
+            --art: url("../../src/public/assets/sky-letter/usage-ledger.webp");
+        }
+        .letterhead {
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 70px;
+            padding: 10px 12px 10px 16px;
+            border-bottom: 1px solid #31577518;
+            background: var(--tint);
+        }
+        .letterhead::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0 0 0 33%;
+            background: var(--art) center 75% / cover no-repeat;
+            mask-image: linear-gradient(to right, transparent, #000 44%);
+        }
+        .stamp {
+            width: 36px;
+            height: 42px;
+            flex: none;
+            display: grid;
+            place-items: center;
+            transform: rotate(-6deg);
+            background: #fffdf4;
+            mask:
+                linear-gradient(#000 0 0) center / calc(100% - 5px)
+                    calc(100% - 5px) no-repeat,
+                radial-gradient(circle, #000 66%, transparent 70%) 0 0 / 6px 6px;
+        }
+        .stamp img {
+            width: 29px;
+            height: 34px;
+            object-fit: contain;
+            background: var(--tint);
+            border: 1px solid #829aa280;
+        }
+        .heading {
+            display: grid;
+            gap: 1px;
+            color: var(--ink);
+        }
+        #label {
+            font-size: 17px;
+            line-height: 1.35;
+            letter-spacing: 0.06em;
+        }
+        #detail {
+            font-size: 11px;
+            line-height: 1.4;
+        }
+        .tools {
+            display: flex;
+            align-self: flex-start;
+            margin-left: auto;
+            border-radius: 8px;
+            background: rgba(255, 254, 250, 0.94);
+            box-shadow: 0 1px 4px #254b651a;
+        }
+        .letter-button {
+            border: none;
+            border-radius: 7px;
+            background: transparent;
+            color: #607889;
+            cursor: pointer;
+        }
+        .tools button {
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+        }
+        .letter-button:hover,
+        .letter-button[aria-pressed="true"] {
+            background: #e8f2f7;
+            color: #205f91;
+        }
+        .letter-button svg {
+            width: 15px;
+            height: 15px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        #answer {
+            padding: 14px 16px 16px;
+            overflow-wrap: anywhere;
+            font-size: 16px;
+            line-height: 1.75;
+        }
+        #answer p,
+        #answer ul {
+            margin: 0;
+        }
+        #answer p + p,
+        #answer section + section {
+            margin-top: 9px;
+        }
+        #result[data-mode="translate"] #answer {
+            position: relative;
+            isolation: isolate;
+            padding: 16px 18px 24px;
+            background: linear-gradient(150deg, #fffdf6, #fbfcf9 65%, #eef6fa);
+        }
+        #result[data-mode="translate"] #answer::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: auto 0 0 auto;
+            width: 58%;
+            height: min(64px, 100%);
+            background: url("../../src/public/assets/sky-letter/cloud-coast.png")
+                right 71% / 230px auto no-repeat;
+            opacity: 0.38;
+            mask-image: radial-gradient(
+                ellipse at right bottom,
+                #000 10%,
+                transparent 76%
+            );
+            pointer-events: none;
+        }
+        #result[data-mode="translate"] #answer p {
+            text-wrap: pretty;
+            line-height: 1.9;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0 calc(1.9em - 1px),
+                #749bb225 calc(1.9em - 1px) 1.9em
+            );
+        }
+        #answer h3 {
+            width: fit-content;
+            max-width: 100%;
+            padding: 1px 6px 2px;
+            font:
+                600 16px/1.4 Georgia,
+                serif;
+            color: var(--ink);
+            margin: 0 0 5px;
+            background: linear-gradient(transparent 55%, var(--tint) 55%);
+        }
+        #answer section + section {
+            border-top: 1px solid #dce5e0;
+            margin-top: 12px;
+            padding-top: 10px;
+        }
+        #answer section p,
+        #answer ul {
+            font-size: 14px;
+        }
+        #answer ul {
+            list-style: none;
+            padding: 0;
+        }
+        #answer li {
+            position: relative;
+            padding-inline-start: 18px;
+        }
+        #answer li::before {
+            content: "";
+            position: absolute;
+            top: 0.72em;
+            left: 3px;
+            width: 6px;
+            height: 6px;
+            transform: rotate(45deg);
+            background: #b58854;
+        }
+        #answer li + li {
+            margin-top: 8px;
+        }
+        .letter-tail {
+            margin: 0 16px;
+            padding: 7px 0;
+            background: repeating-linear-gradient(
+                    to right,
+                    #bed0da 0 2px,
+                    transparent 2px 6px
+                )
+                left top/100% 1px no-repeat;
+        }
+        .letter-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .letter-actions button {
+            font-size: 12px;
+            padding: 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        #quote {
+            font:
+                14px/1.65 Georgia,
+                serif;
+            margin: 6px 0 4px;
+            padding: 7px 10px;
+            border-left: 2px solid #aac6d8;
+            background: #f2f6f7;
+            overflow-wrap: anywhere;
+        }
+        #source[aria-expanded="true"] svg {
+            transform: rotate(90deg);
+        }
+        #bar {
+            background: rgba(249, 253, 255, 0.96);
+            backdrop-filter: blur(8px);
+        }
+        body.dark {
+            background: #1d2b36;
+        }
+        body.dark header,
+        body.dark main,
+        body.dark footer {
+            background: #283a47;
+            color: #e0eaf1;
+            border-color: #486171;
+        }
+        body.dark article,
+        body.dark .context {
+            color: #d9e6ee;
+        }
+        #settings {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        #settings button {
+            color: #405969;
+        }
+        @media (max-width: 520px) {
+            header .context {
+                display: none;
+            }
+            header {
+                height: 50px;
+            }
+            main {
+                margin-top: 16px;
+            }
+            .cover {
+                padding-block: 22px;
+            }
+            article {
+                padding-top: 10px;
+            }
+            footer {
+                align-items: flex-start;
+            }
+        }
+    </style>
+    <header>
+        <span class="brand"
+            ><img
+                src="../../src/public/assets/sky-letter/icon-mail.png"
+                alt=""
+            />mewCat</span
+        ><span class="context">划词工具栏 · 交互预览</span>
+        <div id="settings">
+            <button id="theme" aria-pressed="false">深色网页</button
+            ><button id="reset">重选整段</button>
+        </div>
+    </header>
+    <main>
+        <div class="cover">
+            <small>海岸手记</small>
+            <h1 lang="en">Letters from the coast</h1>
+        </div>
+        <article tabindex="-1" id="reading" lang="en">
+            <p>
+                <span
+                    >Every morning, the post office opens its blue shutters to
+                    the sea.</span
+                >
+                <span id="sample"
+                    >Before the first boat arrives, the harbor belongs to the
+                    gulls.</span
+                >
+            </p>
+            <p>
+                <span>By noon, the tide has turned.</span>
+                <span
+                    >Letters that crossed the bay in canvas bags are already on
+                    their way up the hill.</span
+                >
+            </p>
+        </article>
+        <footer>
+            <span>拖选英文，试读本地示例。Esc 收起。</span>
+        </footer>
+    </main>
+    <div id="bar" role="group" aria-label="选中文本操作" hidden>
+        <button data-action="translate" aria-pressed="false">翻译</button>
+        <button data-action="explain" aria-pressed="false">解释</button>
+        <button data-action="summary" aria-pressed="false">总结</button>
+    </div>
+    <section id="result" aria-labelledby="label" hidden>
+        <div class="letterhead">
+            <span class="stamp"
+                ><img
+                    src="../../src/public/assets/sky-letter/icon-mail.png"
+                    alt=""
+            /></span>
+            <div class="heading">
+                <strong id="label"></strong><span id="detail"></span>
+            </div>
+            <div class="tools">
+                <button
+                    class="letter-button"
+                    id="pin"
+                    title="固定面板"
+                    aria-label="固定面板"
+                    aria-pressed="false"
+                >
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="m9 3 7 4-2 1-2 4v2l-7-4 2-1 3-4zM8 12l-4 5" />
+                    </svg>
+                </button>
+                <button
+                    class="letter-button"
+                    id="close"
+                    title="关闭"
+                    aria-label="关闭"
+                >
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="m5 5 10 10M15 5 5 15" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="answer" aria-live="polite"></div>
+        <div class="letter-tail">
+            <div class="letter-actions">
+                <button
+                    class="letter-button"
+                    id="source"
+                    aria-controls="quote"
+                    aria-expanded="false"
+                >
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="m6 4 4 4-4 4" /></svg
+                    >查看原文
+                </button>
+                <button class="letter-button" id="copy">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <rect x="7" y="7" width="9" height="10" rx="2" />
+                        <path d="M12 5V3H4v10h1" /></svg
+                    ><span aria-live="polite">复制</span>
+                </button>
+            </div>
+            <blockquote id="quote" hidden></blockquote>
+        </div>
+    </section>
+    <script>
+        const reading = document.querySelector("#reading"),
+            bar = document.querySelector("#bar"),
+            card = document.querySelector("#result")
+        const sentences = [...reading.querySelectorAll("span")]
+        const examples = [
+            [
+                "每天清晨，邮局都会推开朝向大海的蓝色百叶窗。",
+                "shutters 指窗户外侧可以开合的百叶窗板。",
+                "清晨，海边邮局开窗迎接新的一天。"
+            ],
+            [
+                "第一艘船抵达之前，港湾是海鸥的天下。",
+                "belongs to 原意是“属于”。这里用拟人的写法，描绘船只到来前只有海鸥活动的宁静港湾。",
+                "船到之前，海鸥独享港湾。"
+            ],
+            [
+                "到了中午，潮水已经转向。",
+                "the tide has turned 在这里指潮汐改变方向，也为下文从港湾转到送信作铺垫。",
+                "午间潮水转向。"
+            ],
+            [
+                "那些装在帆布袋里横渡海湾的信件，已经在送往山上的路上了。",
+                "that crossed the bay 修饰 Letters。on their way 表示信件已经动身，仍在途中。",
+                "信件渡海后被送往山上。"
+            ]
+        ]
+        const actions = {
+            translate: ["译文", 0],
+            explain: ["语境解释", 1],
+            summary: ["选段要点", 2]
+        }
+        let range,
+            active,
+            fromStart = false,
+            offsetX = 0,
+            offsetY = 0
+        const pin = document.querySelector("#pin"),
+            source = document.querySelector("#source"),
+            quote = document.querySelector("#quote"),
+            answer = document.querySelector("#answer"),
+            copyLabel = document.querySelector("#copy span")
+        let pinned = false,
+            copyVersion = 0
+        function setPinned(value) {
+            pinned = value
+            pin.setAttribute("aria-pressed", String(value))
+            pin.title = value ? "取消固定" : "固定面板"
+            pin.setAttribute("aria-label", pin.title)
+        }
+        function hideResult() {
+            setPinned(false)
+            copyVersion++
+            quote.hidden = true
+            source.setAttribute("aria-expanded", "false")
+            active = null
+            card.hidden = true
+            for (const b of bar.querySelectorAll("button"))
+                b.setAttribute("aria-pressed", "false")
+        }
+        function dismiss() {
+            range = null
+            bar.hidden = true
+            hideResult()
+        }
+        function position() {
+            if (!range) return
+            const rects = [...range.getClientRects()].filter(
+                r => r.width > 0 && r.height > 0
+            )
+            if (!rects.length) return dismiss()
+            const last = rects.at(-1),
+                first = rects[0],
+                pad = 8
+            if (pinned && (last.bottom < 0 || first.top > innerHeight)) return
+            if (last.bottom < 0 || first.top > innerHeight) {
+                bar.hidden = true
+                card.hidden = true
+                return
+            }
+            bar.hidden = false
+            card.hidden = !active
+            const clamp = (x, min, max) => Math.max(min, Math.min(max, x))
+            const edge = fromStart ? first : last
+            const x = (fromStart ? edge.left : edge.right) + offsetX,
+                y = edge.top + offsetY
+            const above = y - pad - bar.offsetHeight
+            const top = clamp(
+                above >= pad ? above : y + pad,
+                pad,
+                innerHeight - bar.offsetHeight - pad
+            )
+            const left = clamp(
+                x - bar.offsetWidth / 2,
+                pad,
+                innerWidth - bar.offsetWidth - pad
+            )
+            bar.style.left = left + "px"
+            bar.style.top = top + "px"
+            if (active) {
+                const below = top + bar.offsetHeight + pad
+                card.style.maxHeight =
+                    Math.max(top - 2 * pad, innerHeight - below - pad) + "px"
+                const aboveCard = top - pad - card.offsetHeight
+                const fitsBelow = below + card.offsetHeight <= innerHeight - pad
+                const moreRoomBelow =
+                    innerHeight - top - bar.offsetHeight >= top
+                card.style.left =
+                    clamp(
+                        left + bar.offsetWidth - card.offsetWidth,
+                        pad,
+                        innerWidth - card.offsetWidth - pad
+                    ) + "px"
+                card.style.top =
+                    clamp(
+                        fitsBelow || (aboveCard < pad && moreRoomBelow)
+                            ? below
+                            : aboveCard,
+                        pad,
+                        innerHeight - card.offsetHeight - pad
+                    ) + "px"
+            }
+        }
+        function update(pointer) {
+            const s = getSelection()
+            if (
+                !s.rangeCount ||
+                s.isCollapsed ||
+                !s.toString().trim() ||
+                !reading.contains(s.anchorNode) ||
+                !reading.contains(s.focusNode)
+            )
+                return dismiss()
+            const next = s.getRangeAt(0)
+            if (
+                !range ||
+                range.compareBoundaryPoints(Range.START_TO_START, next) !== 0 ||
+                range.compareBoundaryPoints(Range.END_TO_END, next) !== 0
+            )
+                hideResult()
+            range = next.cloneRange()
+            fromStart =
+                s.focusNode === range.startContainer &&
+                s.focusOffset === range.startOffset
+            const fragments = [...range.getClientRects()].filter(
+                r => r.width && r.height
+            )
+            const edge =
+                (fromStart ? fragments[0] : fragments.at(-1)) ??
+                range.getBoundingClientRect()
+            offsetX = pointer
+                ? pointer.clientX - (fromStart ? edge.left : edge.right)
+                : 0
+            offsetY = pointer ? pointer.clientY - edge.top : edge.height / 2
+            position()
+        }
+        function sample(wholeParagraph = false) {
+            const sel = getSelection(),
+                r = document.createRange()
+            r.selectNodeContents(
+                document.querySelector(
+                    wholeParagraph ? "#reading p" : "#sample"
+                )
+            )
+            sel.removeAllRanges()
+            sel.addRange(r)
+            hideResult()
+            update()
+        }
+        bar.addEventListener("mousedown", e => e.preventDefault())
+        source.onclick = () => {
+            quote.hidden = !quote.hidden
+            source.setAttribute("aria-expanded", String(!quote.hidden))
+            position()
+        }
+        pin.onclick = () => setPinned(!pinned)
+        document.querySelector("#copy").onclick = async () => {
+            const version = ++copyVersion
+            try {
+                await navigator.clipboard.writeText(answer.innerText)
+                if (version === copyVersion) copyLabel.textContent = "已复制"
+            } catch {
+                if (version === copyVersion) copyLabel.textContent = "复制失败"
+            }
+        }
+        function element(tag, text) {
+            const node = document.createElement(tag)
+            node.textContent = text
+            return node
+        }
+        const terms = [
+            "blue shutters",
+            "belongs to",
+            "the tide has turned",
+            "on their way"
+        ]
+        bar.addEventListener("click", e => {
+            const button = e.target.closest("[data-action]")
+            if (!button || !range) return
+            active = button.dataset.action
+            const [title, index] = actions[active]
+            document.querySelector("#label").textContent = title
+            quote.textContent = range.toString()
+            copyVersion++
+            copyLabel.textContent = "复制"
+            const matches = sentences.flatMap((s, i) =>
+                range.intersectsNode(s) ? [i] : []
+            )
+            card.dataset.mode = active
+            const details = {
+                translate: "英语 → 简体中文",
+                explain: matches.length + " 个词组",
+                summary: matches.length + " 条要点"
+            }
+            document.querySelector("#detail").textContent = details[active]
+            answer.replaceChildren()
+            if (active === "explain") {
+                for (const i of matches) {
+                    const section = document.createElement("section")
+                    section.append(
+                        element("h3", terms[i]),
+                        element("p", examples[i][index])
+                    )
+                    answer.append(section)
+                }
+            } else if (active === "summary" && matches.length > 1) {
+                const list = document.createElement("ul")
+                list.append(
+                    ...matches.map(i => element("li", examples[i][index]))
+                )
+                answer.append(list)
+            } else {
+                answer.append(
+                    element("p", matches.map(i => examples[i][index]).join(""))
+                )
+            }
+            for (const b of bar.querySelectorAll("button"))
+                b.setAttribute("aria-pressed", String(b === button))
+            position()
+        })
+        document.querySelector("#reset").onclick = () => sample(true)
+        document.querySelector("#theme").onclick = e => {
+            e.currentTarget.setAttribute(
+                "aria-pressed",
+                String(document.body.classList.toggle("dark"))
+            )
+            position()
+        }
+        function closePanel() {
+            dismiss()
+            reading.focus({ preventScroll: true })
+        }
+        document.querySelector("#close").onclick = closePanel
+        function isOutside(target) {
+            return (
+                !bar.contains(target) &&
+                !card.contains(target) &&
+                !target.closest("#settings")
+            )
+        }
+        document.addEventListener("pointerdown", e => {
+            if (!pinned && isOutside(e.target)) dismiss()
+        })
+        document.addEventListener("pointerup", e => {
+            if (!pinned && isOutside(e.target))
+                requestAnimationFrame(() => update(e))
+        })
+        document.addEventListener("keyup", e => {
+            if (e.shiftKey && !pinned) update()
+        })
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape") {
+                closePanel()
+                getSelection().removeAllRanges()
+            }
+        })
+        window.addEventListener("scroll", position, { passive: true })
+        window.addEventListener("resize", position)
+        sample()
+        bar.querySelector('[data-action="translate"]').click()
+        document.fonts.ready.then(position)
+    </script>
+</html>

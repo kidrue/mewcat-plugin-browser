@@ -1,7 +1,7 @@
 import { analyticsRoutes } from "@mewcat/client"
 import React, { useState } from "react"
 
-import { Button, Field, Filters } from "./styles"
+import * as SC from "./styles"
 import type { RecordFilterFormProps } from "./types"
 
 export const RecordFilterForm: React.FC<RecordFilterFormProps> = ({
@@ -11,13 +11,13 @@ export const RecordFilterForm: React.FC<RecordFilterFormProps> = ({
 }) => {
     const [value, setValue] = useState(initial)
     return (
-        <Filters
+        <SC.Filters
             onSubmit={event => {
                 event.preventDefault()
                 onApply(value)
             }}
         >
-            <Field>
+            <SC.Field>
                 设备 ID（精确匹配，可留空）
                 <input
                     aria-label="设备 ID"
@@ -28,10 +28,10 @@ export const RecordFilterForm: React.FC<RecordFilterFormProps> = ({
                     placeholder="完整设备 UUID"
                     spellCheck={false}
                 />
-            </Field>
+            </SC.Field>
             {kind === "calls" && (
                 <>
-                    <Field>
+                    <SC.Field>
                         接口
                         <select
                             aria-label="接口"
@@ -50,8 +50,8 @@ export const RecordFilterForm: React.FC<RecordFilterFormProps> = ({
                                 </option>
                             ))}
                         </select>
-                    </Field>
-                    <Field>
+                    </SC.Field>
+                    <SC.Field>
                         结果
                         <select
                             aria-label="调用结果"
@@ -68,10 +68,10 @@ export const RecordFilterForm: React.FC<RecordFilterFormProps> = ({
                             <option value="failed">全部失败（含拒绝）</option>
                             <option value="rejected">被拒绝（4xx）</option>
                         </select>
-                    </Field>
+                    </SC.Field>
                 </>
             )}
-            <Button type="submit">应用筛选</Button>
-        </Filters>
+            <SC.Button type="submit">应用筛选</SC.Button>
+        </SC.Filters>
     )
 }

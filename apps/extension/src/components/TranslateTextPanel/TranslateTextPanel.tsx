@@ -8,17 +8,7 @@ import { useConfig } from "@/state/config"
 
 import LoadingDots from "../LoadingDots"
 import TranslationMark from "../TranslationMark"
-import {
-    SCxAiNotice,
-    SCxContainer,
-    SCxErrorText,
-    SCxExplanationText,
-    SCxLoadingContainer,
-    SCxLoadingText,
-    SCxRetryButton,
-    SCxText,
-    SCxTranslationContent
-} from "./styles"
+import * as SC from "./styles"
 import type { TranslateTextPanelProps } from "./types"
 
 const explanationMarkdownComponents: Components = {
@@ -43,6 +33,7 @@ export const TranslateTextPanel: React.FC<TranslateTextPanelProps> = ({
     pageTitle,
     context,
     active = true,
+    action,
     onFinished,
     onResultChange
 }) => {
@@ -52,7 +43,8 @@ export const TranslateTextPanel: React.FC<TranslateTextPanelProps> = ({
         config,
         { text: data ?? "", pageTitle, context },
         config.targetLanguage,
-        active
+        active,
+        action
     )
     const { mode, value, explanation, loading, error, notice } = result
     const layoutTimer = useRef<ReturnType<typeof setTimeout>>()
@@ -84,12 +76,27 @@ export const TranslateTextPanel: React.FC<TranslateTextPanelProps> = ({
     )
 
     return (
-        <SCxContainer aria-busy={loading}>
-            {mode === "explain" && value ? (
+        <SC.Container aria-busy={loading}>
+            {action && data && (
+                <SC.Source>
+                    <summary>原文</summary>
+                    <blockquote>{data}</blockquote>
+                </SC.Source>
+            )}
+            {action && action !== "translate" && value ? (
+                <SC.ExplanationText>
+                    <Markdown
+                        skipHtml
+                        components={explanationMarkdownComponents}
+                    >
+                        {value}
+                    </Markdown>
+                </SC.ExplanationText>
+            ) : mode === "explain" && value ? (
                 <>
-                    <SCxText loading={false}>译文：{value}</SCxText>
+                    <SC.Text loading={false}>译文：{value}</SC.Text>
                     {explanation && (
-                        <SCxExplanationText>
+                        <SC.ExplanationText>
                             <div>术语解释：</div>
                             <Markdown
                                 skipHtml
@@ -97,51 +104,57 @@ export const TranslateTextPanel: React.FC<TranslateTextPanelProps> = ({
                             >
                                 {explanation}
                             </Markdown>
-                        </SCxExplanationText>
+                        </SC.ExplanationText>
                     )}
-                    <SCxAiNotice>
+                    <SC.AiNotice>
                         {loading ? "解释中..." : "AI 生成，未联网核验"}
-                    </SCxAiNotice>
+                    </SC.AiNotice>
                 </>
             ) : (
-                <SCxTranslationContent>
+                <SC.TranslationContent>
                     {value && (
-                        <SCxText loading={loading}>
-                            译文：{value}
+                        <SC.Text loading={loading}>
+                            {action ? value : `译文：${value}`}
                             {!loading && !error && (
                                 <TranslationMark placement="corner" />
                             )}
-                        </SCxText>
+                        </SC.Text>
                     )}
                     {loading && (
-                        <SCxLoadingContainer role="status">
+                        <SC.LoadingContainer role="status">
                             <LoadingDots
                                 loading={true}
                                 color="#2878c8"
                                 size={4}
                             />
-                            <SCxLoadingText>
-                                {mode === "analyzing"
-                                    ? "识别术语中..."
-                                    : "翻译中..."}
-                            </SCxLoadingText>
-                        </SCxLoadingContainer>
+                            <SC.LoadingText>
+                                {mode === "summary"
+                                    ? "正在提炼要点…"
+                                    : mode === "explain"
+                                      ? "正在解释…"
+                                      : mode === "analyzing"
+                                        ? "识别术语中..."
+                                        : "翻译中..."}
+                            </SC.LoadingText>
+                        </SC.LoadingContainer>
                     )}
                     {error && (
-                        <SCxErrorText role="alert">
+                        <SC.ErrorText role="alert">
                             {error}{" "}
-                            <SCxRetryButton
-                                type="button"
-                                onClick={retry}
-                                disabled={loading || !active}
-                            >
-                                重试翻译
-                            </SCxRetryButton>
-                        </SCxErrorText>
+                            {result.canRetry !== false && (
+                                <SC.RetryButton
+                                    type="button"
+                                    onClick={retry}
+                                    disabled={loading || !active}
+                                >
+                                    {action ? "重试" : "重试翻译"}
+                                </SC.RetryButton>
+                            )}
+                        </SC.ErrorText>
                     )}
-                </SCxTranslationContent>
+                </SC.TranslationContent>
             )}
-            {notice && <SCxAiNotice role="status">{notice}</SCxAiNotice>}
-        </SCxContainer>
+            {notice && <SC.AiNotice role="status">{notice}</SC.AiNotice>}
+        </SC.Container>
     )
 }

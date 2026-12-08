@@ -40,16 +40,9 @@ export const TRANSLATION_STYLE_OPTIONS = [
 
 // 触发方式选项
 export const TRIGGER_MODE_OPTIONS = [
-    { value: "direct", label: "直接触发" },
-    { value: "dot", label: "小圆点" },
-    { value: "shift", label: "按住Shift" },
-    { value: "ctrl", label: "按住Ctrl" }
-]
-
-// 交互方式选项
-export const INTERACTION_MODE_OPTIONS = [
-    { value: "click", label: "点击" },
-    { value: "hover", label: "悬浮" }
+    { value: "direct", label: "选中后显示" },
+    { value: "shift", label: "松开 Shift" },
+    { value: "ctrl", label: "松开 Ctrl" }
 ]
 
 // 禁用网站选项

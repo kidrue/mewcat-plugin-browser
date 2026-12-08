@@ -1,7 +1,7 @@
 import React from "react"
 
 import { authorDevices } from "./constants"
-import { Mono } from "./styles"
+import * as SC from "./styles"
 import type { DeviceIdProps } from "./types"
 
 export const DeviceId: React.FC<DeviceIdProps> = ({
@@ -15,7 +15,7 @@ export const DeviceId: React.FC<DeviceIdProps> = ({
         : "未认证"
     return (
         <>
-            <Mono title={clientId ?? undefined}>{label}</Mono>
+            <SC.Mono title={clientId ?? undefined}>{label}</SC.Mono>
             {clientId && authorDevices.has(clientId.toLowerCase()) && (
                 <span
                     aria-label="作者 kidrue 的设备"

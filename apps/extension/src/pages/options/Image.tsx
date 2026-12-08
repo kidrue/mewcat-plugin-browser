@@ -24,14 +24,14 @@ import { useModelDiscovery } from "@/hooks/useModelDiscovery"
 import { translateStructuredImageViaBackground } from "@/services/imageTranslation"
 import { configAtom, updateConfigAtom } from "@/state"
 
-const Guidance = styled.p`
+const SCxGuidance = styled.p`
     margin: 0;
     color: var(--text-tertiary);
     font-size: var(--font-size-xs);
     line-height: var(--line-height-normal);
 `
 
-const Notice = styled.div`
+const SCxNotice = styled.div`
     padding: var(--space-3);
     border: 1px solid var(--border-light);
     border-radius: var(--radius-md);
@@ -41,7 +41,7 @@ const Notice = styled.div`
     line-height: var(--line-height-normal);
 `
 
-const TestStatus = styled.p<{ $status: "success" | "error" }>`
+const SCxTestStatus = styled.p<{ $status: "success" | "error" }>`
     margin: 0;
     color: ${props =>
         props.$status === "success" ? "var(--jade)" : "var(--error)"};
@@ -49,7 +49,7 @@ const TestStatus = styled.p<{ $status: "success" | "error" }>`
     line-height: var(--line-height-normal);
 `
 
-const ManualModelInput = styled.input`
+const SCxManualModelInput = styled.input`
     width: 100%;
     height: 36px;
     padding: 0 var(--space-3);
@@ -266,7 +266,7 @@ export const Image: React.FC = () => {
                         controlId="image-translation-model"
                     >
                         {manualEntry ? (
-                            <ManualModelInput
+                            <SCxManualModelInput
                                 id="image-translation-model"
                                 aria-describedby="image-translation-model-description"
                                 value={selectedModelName}
@@ -308,7 +308,7 @@ export const Image: React.FC = () => {
                             </Button>
                         )}
                         {!hasSelectedModel && (
-                            <Guidance>
+                            <SCxGuidance>
                                 {!selectedService
                                     ? "请先在‘模型’设置中添加并启用 AI 平台并填写 API Key"
                                     : isLoading
@@ -317,10 +317,12 @@ export const Image: React.FC = () => {
                                           !manualEntry
                                         ? "未发现支持图片的模型，请刷新或手动填写模型名称"
                                         : "请选择视觉模型后再启用图片翻译或运行能力测试。"}
-                            </Guidance>
+                            </SCxGuidance>
                         )}
                         {errorMessage && (
-                            <Guidance role="alert">{errorMessage}</Guidance>
+                            <SCxGuidance role="alert">
+                                {errorMessage}
+                            </SCxGuidance>
                         )}
                     </FormRow>
                 </OptionsSection>
@@ -380,19 +382,19 @@ export const Image: React.FC = () => {
                                 : "测试视觉能力"}
                         </Button>
                         {testStatus.state === "success" && (
-                            <TestStatus $status="success" role="status">
+                            <SCxTestStatus $status="success" role="status">
                                 视觉能力测试成功
-                            </TestStatus>
+                            </SCxTestStatus>
                         )}
                         {testStatus.state === "error" && (
-                            <TestStatus $status="error" role="alert">
+                            <SCxTestStatus $status="error" role="alert">
                                 视觉能力测试失败：{testStatus.message}
-                            </TestStatus>
+                            </SCxTestStatus>
                         )}
-                        <Notice>
+                        <SCxNotice>
                             能力测试和实际翻译会将图片发送给所选模型服务商，可能产生服务商费用；API
                             Key 仅由扩展后台读取。
-                        </Notice>
+                        </SCxNotice>
                     </FormRow>
                 </OptionsSection>
             </OptionsFeatureCards>

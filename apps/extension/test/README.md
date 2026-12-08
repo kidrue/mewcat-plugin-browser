@@ -28,7 +28,7 @@ pnpm exec vite --config test/vite.viewport.config.ts
 
 ## 配置持久化
 
-修改当前翻译服务，随后打开 Popup 确认已同步。依次设置小圆点、Shift 和 Ctrl 并在多个标签页之间切换，确认旧页面不会覆盖触发方式。可同时从不同页面修改触发方式和图片翻译开关，检查两处设置均已保存。跨设备同字段的变更遵循 Chrome 同步机制。
+修改当前翻译服务，随后打开 Popup 确认已同步。依次设置选中后显示、Shift 和 Ctrl 并在多个标签页之间切换，确认旧页面不会覆盖触发方式。可同时从不同页面修改触发方式和图片翻译开关，检查两处设置均已保存。跨设备同字段的变更遵循 Chrome 同步机制。
 
 ```bash
 pnpm test:config-migration

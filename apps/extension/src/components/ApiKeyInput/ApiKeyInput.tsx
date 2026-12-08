@@ -1,15 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react"
 
 import Icon from "../Icon"
-import {
-    Button,
-    ButtonWrapper,
-    Container,
-    HelperText,
-    Input,
-    InputWrapper,
-    StatusText
-} from "./styles"
+import * as SC from "./styles"
 import type { ApiKeyInputProps } from "./types"
 
 export const ApiKeyInput: React.FC<ApiKeyInputProps> = ({
@@ -100,9 +92,9 @@ export const ApiKeyInput: React.FC<ApiKeyInputProps> = ({
     )
 
     return (
-        <Container>
-            <InputWrapper>
-                <Input
+        <SC.Container>
+            <SC.InputWrapper>
+                <SC.Input
                     id={id}
                     aria-label={label}
                     type={isVisible ? "text" : "password"}
@@ -116,9 +108,9 @@ export const ApiKeyInput: React.FC<ApiKeyInputProps> = ({
                         Number(!!disabledVisitable && hasValue)
                     }
                 />
-                <ButtonWrapper>
+                <SC.ButtonWrapper>
                     {onTest && hasValue && (
-                        <Button
+                        <SC.Button
                             $variant="test"
                             onClick={handleTest}
                             disabled={testStatus === "testing"}
@@ -133,10 +125,10 @@ export const ApiKeyInput: React.FC<ApiKeyInputProps> = ({
                             ) : (
                                 <Icon name="test" size={12} />
                             )}
-                        </Button>
+                        </SC.Button>
                     )}
                     {hasValue && disabledVisitable && (
-                        <Button
+                        <SC.Button
                             $variant="toggle"
                             onClick={handleToggleVisibility}
                             title={isVisible ? "隐藏" : "显示"}
@@ -145,13 +137,13 @@ export const ApiKeyInput: React.FC<ApiKeyInputProps> = ({
                                 name={isVisible ? "eye-off" : "eye"}
                                 size={12}
                             />
-                        </Button>
+                        </SC.Button>
                     )}
-                </ButtonWrapper>
-            </InputWrapper>
+                </SC.ButtonWrapper>
+            </SC.InputWrapper>
 
             {testStatus !== "idle" && (
-                <StatusText $status={testStatus}>
+                <SC.StatusText $status={testStatus}>
                     {testStatus === "testing" && (
                         <Icon name="loading" size={12} />
                     )}
@@ -160,10 +152,10 @@ export const ApiKeyInput: React.FC<ApiKeyInputProps> = ({
                     )}
                     {testStatus === "error" && <Icon name="error" size={12} />}
                     {testMessage}
-                </StatusText>
+                </SC.StatusText>
             )}
 
-            <HelperText>
+            <SC.HelperText>
                 {helperText}
                 {helperLink && (
                     <a
@@ -174,7 +166,7 @@ export const ApiKeyInput: React.FC<ApiKeyInputProps> = ({
                         {helperLink.text}
                     </a>
                 )}
-            </HelperText>
-        </Container>
+            </SC.HelperText>
+        </SC.Container>
     )
 }

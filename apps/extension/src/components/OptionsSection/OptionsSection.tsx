@@ -1,15 +1,6 @@
 import React from "react"
 
-import {
-    Description,
-    Heading,
-    HeadingIcon,
-    RightSection,
-    Section,
-    SectionContent,
-    SectionHeader,
-    SectionTitle
-} from "./styles"
+import * as SC from "./styles"
 import type { OptionsSectionProps } from "./types"
 
 export const OptionsSection: React.FC<OptionsSectionProps> = ({
@@ -24,20 +15,24 @@ export const OptionsSection: React.FC<OptionsSectionProps> = ({
 }) => {
     const titleId = React.useId()
     return (
-        <Section
+        <SC.Section
             className={className}
             aria-labelledby={titleId}
             $artwork={artwork}
         >
-            <SectionHeader>
-                {icon && <HeadingIcon kind={icon} />}
-                <Heading>
-                    <SectionTitle id={titleId}>{title}</SectionTitle>
-                    {description && <Description>{description}</Description>}
-                </Heading>
-                {rightSection && <RightSection>{rightSection}</RightSection>}
-            </SectionHeader>
-            <SectionContent layout={layout}>{children}</SectionContent>
-        </Section>
+            <SC.SectionHeader>
+                {icon && <SC.HeadingIcon kind={icon} />}
+                <SC.Heading>
+                    <SC.SectionTitle id={titleId}>{title}</SC.SectionTitle>
+                    {description && (
+                        <SC.Description>{description}</SC.Description>
+                    )}
+                </SC.Heading>
+                {rightSection && (
+                    <SC.RightSection>{rightSection}</SC.RightSection>
+                )}
+            </SC.SectionHeader>
+            <SC.SectionContent layout={layout}>{children}</SC.SectionContent>
+        </SC.Section>
     )
 }

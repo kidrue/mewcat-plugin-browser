@@ -1,10 +1,33 @@
 import React from "react"
+import styled from "styled-components"
 
-import { shouldInsertAsBlock } from "@/utils/style"
+import type { TranslationStyleType } from "@/types/translationStyle"
+import { getTranslationStyleCSS, shouldInsertAsBlock } from "@/utils/style"
 
 import TranslationMark from "../TranslationMark"
-import { SCxOriginalText, SCxPreviewContainer, SCxPreviewText } from "./styles"
 import type { StylePreviewProps } from "./types"
+
+const SCxPreviewContainer = styled.div`
+    position: relative;
+    overflow: hidden;
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-relaxed);
+`
+
+const SCxPreviewText = styled.div.withConfig({
+    shouldForwardProp: prop => prop !== "styleName"
+})<{ styleName: TranslationStyleType }>`
+    ${props => getTranslationStyleCSS(props.styleName)}
+`
+
+const SCxOriginalText = styled.p`
+    margin: 0 0 var(--space-2);
+    color: var(--text-secondary);
+`
 
 export const StylePreview: React.FC<StylePreviewProps> = ({
     style,

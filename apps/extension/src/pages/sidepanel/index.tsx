@@ -1,6 +1,7 @@
 import * as React from "react"
 import { useCallback, useEffect, useRef, useState } from "react"
-import styled from "styled-components"
+
+import * as SC from "./styles"
 
 import "@/styles/theme.scss"
 
@@ -13,361 +14,10 @@ import {
 import { useConfig } from "@/state/config"
 import { AiRole } from "@/types/config"
 
-import BrandLogo from "../../components/BrandLogo"
 import LoadingDots from "../../components/LoadingDots"
 import Select from "../../components/Select"
-import { getSkySceneUrl, SkyMascot } from "../../components/SkyArtwork"
 import TranslationMark from "../../components/TranslationMark"
 import { TranslationRolePicker } from "../../components/TranslationRolePicker"
-
-// ============================================
-// Layout
-// ============================================
-
-const Container = styled.div`
-    width: 100%;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    background:
-        linear-gradient(
-            180deg,
-            rgba(242, 248, 254, 0.48),
-            rgba(242, 248, 254, 0.08) 85%
-        ),
-        url("${getSkySceneUrl("sidepanel")}") center bottom / cover no-repeat,
-        var(--bg-primary);
-    font-family: var(--font-family);
-    color: var(--text-primary);
-`
-
-const Header = styled.div`
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    background: var(--control-surface-bg);
-    flex-shrink: 0;
-    /* 信纸折痕 */
-    position: relative;
-    border-bottom: 1px solid var(--rule-strong);
-
-    &::after {
-        content: "";
-        position: absolute;
-        left: 0;
-        bottom: -4px;
-        width: 8px;
-        height: 8px;
-        background: var(--primary-color);
-        border-radius: var(--radius-full);
-    }
-`
-
-const HeaderLogo = styled(BrandLogo)`
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-primary-sm);
-`
-
-const HeaderTitle = styled.h1`
-    font-family: var(--font-display);
-    font-size: var(--font-size-lg);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: 0.06em;
-    color: var(--text-primary);
-    margin: 0;
-    flex: 1;
-`
-
-const HeaderInfo = styled.div`
-    flex: 1;
-    min-width: 0;
-`
-
-const HeaderMeta = styled.span`
-    display: block;
-    margin-top: var(--space-1);
-    color: var(--text-tertiary);
-    font-size: var(--font-size-xs);
-    letter-spacing: 0.04em;
-`
-
-const HeaderMascot = styled(SkyMascot)`
-    width: 38px;
-    height: 46px;
-    flex: none;
-    object-fit: cover;
-    object-position: 50% 7%;
-    border-radius: var(--radius-lg);
-    background: var(--primary-light);
-`
-
-// ============================================
-// Quick Translate
-// ============================================
-
-const TranslatePane = styled.div`
-    --options-input-background: var(--control-surface-bg);
-
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    padding: var(--space-4);
-    gap: var(--space-3);
-    overflow-y: auto;
-`
-
-const LanguageRow = styled.div`
-    --language-control-size: 32px;
-    --select-trigger-height: var(--language-control-size);
-
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-lg);
-`
-
-const LangBox = styled.div`
-    flex: 1;
-    min-width: 0;
-`
-
-const SwapButton = styled.button`
-    width: var(--language-control-size);
-    height: var(--language-control-size);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--control-surface-bg);
-    color: var(--text-tertiary);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: all var(--transition-fast);
-
-    svg {
-        width: 14px;
-        height: 14px;
-    }
-
-    &:hover {
-        border-color: var(--primary-color);
-        color: var(--primary-color);
-        background: var(--control-surface-active-bg);
-    }
-`
-
-const TextAreaWrapper = styled.div`
-    flex: none;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-`
-
-const StyledTextarea = styled.textarea`
-    width: 100%;
-    min-height: 120px;
-    padding: var(--space-3);
-    padding-right: var(--space-8);
-    background: var(--control-surface-bg);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    font-size: var(--font-size-sm);
-    font-family: var(--font-family);
-    line-height: var(--line-height-relaxed);
-    color: var(--text-primary);
-    resize: none;
-    box-sizing: border-box;
-    transition: border-color var(--transition-fast);
-
-    &::placeholder {
-        color: var(--text-secondary);
-    }
-
-    &:focus {
-        outline: none;
-        border-color: var(--primary-color);
-        box-shadow: 0 0 0 3px var(--seal-ring);
-    }
-`
-
-const ClearButton = styled.button`
-    position: absolute;
-    top: var(--space-2);
-    right: var(--space-2);
-    width: 20px;
-    height: 20px;
-    border: none;
-    background: var(--gray-200);
-    border-radius: var(--radius-sm);
-    color: var(--text-tertiary);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all var(--transition-fast);
-
-    svg {
-        width: 10px;
-        height: 10px;
-    }
-
-    &:hover {
-        background: var(--gray-300);
-        color: var(--text-primary);
-    }
-`
-
-const ActionRow = styled.div`
-    flex: none;
-    display: flex;
-    gap: var(--space-2);
-`
-
-const PasteButton = styled.button`
-    flex: 1;
-    padding: var(--space-2) var(--space-3);
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    font-size: var(--font-size-sm);
-    color: var(--text-secondary);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    transition: all var(--transition-fast);
-
-    svg {
-        width: 14px;
-        height: 14px;
-    }
-
-    &:hover {
-        border-color: var(--primary-color);
-        color: var(--primary-color);
-        background: var(--primary-light);
-    }
-`
-
-const TranslateButton = styled.button<{ $loading?: boolean }>`
-    flex: 2;
-    padding: var(--space-2) var(--space-4);
-    background: var(--primary-color);
-    border: none;
-    border-radius: var(--radius-md);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    color: var(--text-inverse);
-    cursor: ${p => (p.$loading ? "not-allowed" : "pointer")};
-    opacity: ${p => (p.$loading ? 0.7 : 1)};
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    transition: all var(--transition-fast);
-
-    svg {
-        width: 14px;
-        height: 14px;
-    }
-
-    &:hover:not(:disabled) {
-        background: var(--primary-hover);
-        box-shadow: var(--shadow-primary-sm);
-    }
-
-    &:active:not(:disabled) {
-        transform: scale(0.98);
-    }
-`
-
-const Divider = styled.div`
-    flex: none;
-    height: 1px;
-    background: var(--border-light);
-`
-
-const ResultBox = styled.div`
-    flex: 1 0 100px;
-    box-sizing: border-box;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    background: var(--control-surface-bg);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    padding: var(--space-3);
-    position: relative;
-`
-
-const ResultText = styled.div<{ $empty?: boolean; $error?: boolean }>`
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    font-size: var(--font-size-sm);
-    line-height: var(--line-height-relaxed);
-    color: ${p =>
-        p.$error
-            ? "var(--error)"
-            : p.$empty
-              ? "var(--text-secondary)"
-              : "var(--text-primary)"};
-    white-space: pre-wrap;
-    word-break: break-word;
-`
-
-const ResultActions = styled.div`
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    margin-top: var(--space-2);
-    gap: var(--space-2);
-`
-
-const IconButton = styled.button<{ $success?: boolean }>`
-    padding: var(--space-1) var(--space-2);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: transparent;
-    font-size: var(--font-size-xs);
-    color: ${p => (p.$success ? "var(--success)" : "var(--text-tertiary)")};
-    border-color: ${p =>
-        p.$success ? "var(--success-border)" : "var(--border-color)"};
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    transition: all var(--transition-fast);
-
-    svg {
-        width: 12px;
-        height: 12px;
-    }
-
-    &:hover {
-        color: var(--primary-color);
-        border-color: var(--primary-color);
-        background: var(--primary-light);
-    }
-`
-
-const LoadingBox = styled.div`
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    padding: var(--space-4);
-    color: var(--text-tertiary);
-    font-size: var(--font-size-xs);
-`
 
 const sourceOptions = [AUTO_DETECT_OPTION, ...languages.languages]
 const targetOptions = languages.languages
@@ -567,19 +217,19 @@ export const SidePanel: React.FC = () => {
     )
 
     return (
-        <Container>
-            <Header>
-                <HeaderLogo size={28} />
-                <HeaderInfo>
-                    <HeaderTitle>翻译侧边栏</HeaderTitle>
-                    <HeaderMeta>把每句话送到懂你的地方</HeaderMeta>
-                </HeaderInfo>
-                <HeaderMascot />
-            </Header>
+        <SC.Container>
+            <SC.Header>
+                <SC.HeaderLogo size={28} />
+                <SC.HeaderInfo>
+                    <SC.HeaderTitle>翻译侧边栏</SC.HeaderTitle>
+                    <SC.HeaderMeta>把每句话送到懂你的地方</SC.HeaderMeta>
+                </SC.HeaderInfo>
+                <SC.HeaderMascot />
+            </SC.Header>
 
-            <TranslatePane>
-                <LanguageRow>
-                    <LangBox>
+            <SC.TranslatePane>
+                <SC.LanguageRow>
+                    <SC.LangBox>
                         <Select
                             aria-label="源语言"
                             value={sourceLang}
@@ -594,8 +244,8 @@ export const SidePanel: React.FC = () => {
                             placeholder="源语言"
                             withinPortal
                         />
-                    </LangBox>
-                    <SwapButton
+                    </SC.LangBox>
+                    <SC.SwapButton
                         onClick={handleSwapLang}
                         title="交换语言"
                         disabled={sourceLang === "auto"}
@@ -608,8 +258,8 @@ export const SidePanel: React.FC = () => {
                         >
                             <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4" />
                         </svg>
-                    </SwapButton>
-                    <LangBox>
+                    </SC.SwapButton>
+                    <SC.LangBox>
                         <Select
                             aria-label="目标语言"
                             value={targetLang}
@@ -624,8 +274,8 @@ export const SidePanel: React.FC = () => {
                             placeholder="目标语言"
                             withinPortal
                         />
-                    </LangBox>
-                </LanguageRow>
+                    </SC.LangBox>
+                </SC.LanguageRow>
 
                 <TranslationRolePicker
                     value={aiRole}
@@ -639,8 +289,8 @@ export const SidePanel: React.FC = () => {
                     }}
                 />
 
-                <TextAreaWrapper>
-                    <StyledTextarea
+                <SC.TextAreaWrapper>
+                    <SC.Textarea
                         value={inputText}
                         onChange={e => {
                             const isPendingPaste =
@@ -659,7 +309,7 @@ export const SidePanel: React.FC = () => {
                         rows={5}
                     />
                     {inputText && (
-                        <ClearButton
+                        <SC.ClearButton
                             onClick={() => {
                                 invalidate()
                                 setInputText("")
@@ -676,12 +326,12 @@ export const SidePanel: React.FC = () => {
                             >
                                 <path d="M18 6L6 18M6 6l12 12" />
                             </svg>
-                        </ClearButton>
+                        </SC.ClearButton>
                     )}
-                </TextAreaWrapper>
+                </SC.TextAreaWrapper>
 
-                <ActionRow>
-                    <PasteButton onClick={handlePaste}>
+                <SC.ActionRow>
+                    <SC.PasteButton onClick={handlePaste}>
                         <svg
                             viewBox="0 0 24 24"
                             fill="none"
@@ -692,8 +342,8 @@ export const SidePanel: React.FC = () => {
                             <rect x="9" y="3" width="6" height="4" rx="1" />
                         </svg>
                         粘贴
-                    </PasteButton>
-                    <TranslateButton
+                    </SC.PasteButton>
+                    <SC.TranslateButton
                         onClick={handleTranslate}
                         $loading={loading}
                         disabled={loading || !inputText.trim()}
@@ -715,30 +365,36 @@ export const SidePanel: React.FC = () => {
                             </svg>
                         )}
                         {loading ? "翻译中…" : "翻译"}
-                    </TranslateButton>
-                </ActionRow>
+                    </SC.TranslateButton>
+                </SC.ActionRow>
 
-                <Divider />
+                <SC.Divider />
                 {notice && <p role="status">{notice}</p>}
 
-                <ResultBox>
+                <SC.ResultBox>
                     {loading ? (
-                        <LoadingBox>
+                        <SC.LoadingBox>
                             <LoadingDots
                                 loading
                                 color="var(--primary-color)"
                                 size={4}
                             />
                             翻译中…
-                        </LoadingBox>
+                        </SC.LoadingBox>
                     ) : (
-                        <ResultText $empty={!result && !error} $error={!!error}>
+                        <SC.ResultText
+                            $empty={!result && !error}
+                            $error={!!error}
+                        >
                             {error || result || "翻译结果将显示在这里"}
-                        </ResultText>
+                        </SC.ResultText>
                     )}
                     {result && !loading && (
-                        <ResultActions>
-                            <IconButton $success={copied} onClick={handleCopy}>
+                        <SC.ResultActions>
+                            <SC.IconButton
+                                $success={copied}
+                                onClick={handleCopy}
+                            >
                                 {copied ? (
                                     <>
                                         <svg
@@ -771,13 +427,13 @@ export const SidePanel: React.FC = () => {
                                         复制
                                     </>
                                 )}
-                            </IconButton>
+                            </SC.IconButton>
                             {!error && <TranslationMark placement="plain" />}
-                        </ResultActions>
+                        </SC.ResultActions>
                     )}
-                </ResultBox>
-            </TranslatePane>
-        </Container>
+                </SC.ResultBox>
+            </SC.TranslatePane>
+        </SC.Container>
     )
 }
 

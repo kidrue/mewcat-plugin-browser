@@ -334,6 +334,21 @@ export async function buildAiSummary(
     )
 }
 
+export async function summarizeSelection(
+    config: TranslationRuntimeConfig,
+    text: string,
+    targetLanguage: string
+): Promise<string> {
+    const model = getSelectedGenerativeModel(config)
+    if (!model) {
+        throw new TranslationServiceUnavailableError()
+    }
+    return buildModelSummary(model, "", text, {
+        enableThinking: config.enableThinking,
+        selectionTargetLanguage: targetLanguage
+    })
+}
+
 export function explainConcept(
     config: TranslationRuntimeConfig,
     input: ConceptExplanationInput,

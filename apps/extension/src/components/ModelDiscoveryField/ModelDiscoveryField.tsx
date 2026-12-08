@@ -1,23 +1,67 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
+import styled from "styled-components"
 
+import type { DiscoveredModel } from "@/features/model-management"
 import { PROVIDER_REGISTRY } from "@/features/model-management"
 import { useModelDiscovery } from "@/hooks/useModelDiscovery"
 
 import ApiKeyInput from "../ApiKeyInput"
 import Select from "../Select"
-import {
-    CapabilityBadge,
-    ErrorText,
-    FieldMeta,
-    FieldStack,
-    RefreshButton
-} from "./styles"
 import type { ModelDiscoveryFieldProps } from "./types"
 import {
     buildModelSelectionOptions,
     getVisionCapabilityLabel,
     toModelCapabilityPatch
 } from "./utils"
+
+const SCxFieldStack = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+`
+
+const SCxFieldMeta = styled.div`
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 20px;
+    color: var(--text-tertiary);
+    font-size: var(--font-size-xs);
+`
+
+const SCxCapabilityBadge = styled.span<{
+    $vision: DiscoveredModel["vision"]
+}>`
+    display: inline-flex;
+    align-items: center;
+    padding: 2px var(--space-2);
+    border-radius: 999px;
+    color: ${props =>
+        props.$vision === "supported"
+            ? "var(--success)"
+            : "var(--text-secondary)"};
+    background: var(--bg-tertiary);
+`
+
+const SCxRefreshButton = styled.button`
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--primary-color);
+    font: inherit;
+    cursor: pointer;
+
+    &:disabled {
+        color: var(--text-tertiary);
+        cursor: default;
+    }
+`
+
+const SCxErrorText = styled.div`
+    color: var(--error);
+    font-size: var(--font-size-xs);
+`
 
 export const ModelDiscoveryField: React.FC<ModelDiscoveryFieldProps> = ({
     model,
@@ -66,7 +110,7 @@ export const ModelDiscoveryField: React.FC<ModelDiscoveryFieldProps> = ({
 
     if (manualEntry && !allowManualModelId) {
         return (
-            <FieldStack id={`model-field-${model.id}`} tabIndex={-1}>
+            <SCxFieldStack id={`model-field-${model.id}`} tabIndex={-1}>
                 <ApiKeyInput
                     id={`model-name-${model.id}`}
                     label="模型名称"
@@ -77,14 +121,14 @@ export const ModelDiscoveryField: React.FC<ModelDiscoveryFieldProps> = ({
                     helperText="该接口不支持自动获取模型列表，已切换为手动填写"
                 />
                 {errorMessage && (
-                    <ErrorText role="alert">{errorMessage}</ErrorText>
+                    <SCxErrorText role="alert">{errorMessage}</SCxErrorText>
                 )}
-            </FieldStack>
+            </SCxFieldStack>
         )
     }
 
     return (
-        <FieldStack id={`model-field-${model.id}`} tabIndex={-1}>
+        <SCxFieldStack id={`model-field-${model.id}`} tabIndex={-1}>
             <Select
                 key={model.id}
                 searchPlaceholder="搜索可用模型"
@@ -113,19 +157,21 @@ export const ModelDiscoveryField: React.FC<ModelDiscoveryFieldProps> = ({
                     )
                 }}
             />
-            <FieldMeta>
-                <CapabilityBadge $vision={vision}>
+            <SCxFieldMeta>
+                <SCxCapabilityBadge $vision={vision}>
                     {getVisionCapabilityLabel(vision)}
-                </CapabilityBadge>
-                <RefreshButton
+                </SCxCapabilityBadge>
+                <SCxRefreshButton
                     type="button"
                     disabled={!apiKey || isLoading}
                     onClick={refresh}
                 >
                     {isLoading ? "获取中…" : "刷新模型列表"}
-                </RefreshButton>
-            </FieldMeta>
-            {errorMessage && <ErrorText role="alert">{errorMessage}</ErrorText>}
+                </SCxRefreshButton>
+            </SCxFieldMeta>
+            {errorMessage && (
+                <SCxErrorText role="alert">{errorMessage}</SCxErrorText>
+            )}
             {allowManualModelId && (
                 <div onBlur={() => setManualDraft(null)}>
                     <ApiKeyInput
@@ -153,6 +199,6 @@ export const ModelDiscoveryField: React.FC<ModelDiscoveryFieldProps> = ({
                     />
                 </div>
             )}
-        </FieldStack>
+        </SCxFieldStack>
     )
 }

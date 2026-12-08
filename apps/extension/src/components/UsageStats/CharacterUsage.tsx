@@ -8,22 +8,9 @@ import {
 
 import { CHARACTER_PERIODS } from "./constants"
 import { loadCharacterUsage } from "./storage"
-import {
-    Actions,
-    Button,
-    Card,
-    CardLabel,
-    Cards,
-    CharacterTable,
-    CharacterUsageContent,
-    Empty,
-    ErrorMessage,
-    format,
-    Management,
-    TableWrap,
-    Total
-} from "./styles"
+import * as SC from "./styles"
 import type { CharacterUsageState } from "./types"
+import { format } from "./utils"
 
 export const CharacterUsage: React.FC = () => {
     const [usage, setUsage] = useState<CharacterUsageState>({
@@ -79,35 +66,35 @@ export const CharacterUsage: React.FC = () => {
             artwork="analyticsTrends"
             description="按本机时间统计成功翻译的原文字符数，本周从周一开始。仅包含新版开始记录后的用量；缓存命中、图片翻译、页面摘要和概念解释不计入。"
         >
-            <CharacterUsageContent>
-                <Cards
+            <SC.CharacterUsageContent>
+                <SC.Cards
                     role="group"
                     aria-label="翻译字符数概览"
                     aria-busy={usage.status === "loading"}
                 >
                     {CHARACTER_PERIODS.map(([period, label]) => (
-                        <Card key={period}>
-                            <CardLabel as="h4">{label}</CardLabel>
-                            <Total>
+                        <SC.Card key={period}>
+                            <SC.CardLabel as="h4">{label}</SC.CardLabel>
+                            <SC.Total>
                                 {summary ? format(summary.totals[period]) : "—"}{" "}
                                 <small>字符</small>
-                            </Total>
-                        </Card>
+                            </SC.Total>
+                        </SC.Card>
                     ))}
-                </Cards>
+                </SC.Cards>
                 {usage.status === "error" ? (
-                    <ErrorMessage role="alert">
+                    <SC.ErrorMessage role="alert">
                         无法读取翻译字符统计，请重新打开此页重试。
-                    </ErrorMessage>
+                    </SC.ErrorMessage>
                 ) : usage.status === "loading" ? (
-                    <Empty role="status">正在读取翻译字符统计…</Empty>
+                    <SC.Empty role="status">正在读取翻译字符统计…</SC.Empty>
                 ) : summary?.services.length ? (
-                    <TableWrap
+                    <SC.TableWrap
                         role="region"
                         aria-label="按服务统计翻译字符数，可横向滚动"
                         tabIndex={0}
                     >
-                        <CharacterTable>
+                        <SC.CharacterTable>
                             <caption>按服务统计 · 字符数</caption>
                             <thead>
                                 <tr>
@@ -135,16 +122,16 @@ export const CharacterUsage: React.FC = () => {
                                     </tr>
                                 ))}
                             </tbody>
-                        </CharacterTable>
-                    </TableWrap>
+                        </SC.CharacterTable>
+                    </SC.TableWrap>
                 ) : (
-                    <Empty role="status">
+                    <SC.Empty role="status">
                         {latestDate
                             ? "当前统计周期暂无记录"
                             : "暂无翻译字符记录"}
-                    </Empty>
+                    </SC.Empty>
                 )}
-                <Management>
+                <SC.Management>
                     {confirming ? (
                         <p>确认清空本机的翻译字符记录？此操作无法撤销。</p>
                     ) : (
@@ -155,16 +142,16 @@ export const CharacterUsage: React.FC = () => {
                             </p>
                         )
                     )}
-                    <Actions>
+                    <SC.Actions>
                         {confirming ? (
                             <>
-                                <Button
+                                <SC.Button
                                     disabled={clearing}
                                     onClick={() => setConfirming(false)}
                                 >
                                     取消清空字符统计
-                                </Button>
-                                <Button
+                                </SC.Button>
+                                <SC.Button
                                     $danger
                                     disabled={clearing}
                                     onClick={() => void clear()}
@@ -172,26 +159,26 @@ export const CharacterUsage: React.FC = () => {
                                     {clearing
                                         ? "正在清空字符统计…"
                                         : "确认清空字符统计"}
-                                </Button>
+                                </SC.Button>
                             </>
                         ) : (
-                            <Button
+                            <SC.Button
                                 disabled={
                                     usage.status !== "ready" || !latestDate
                                 }
                                 onClick={() => setConfirming(true)}
                             >
                                 清空字符统计
-                            </Button>
+                            </SC.Button>
                         )}
-                    </Actions>
-                </Management>
+                    </SC.Actions>
+                </SC.Management>
                 {clearError && (
-                    <ErrorMessage role="alert">
+                    <SC.ErrorMessage role="alert">
                         字符统计清空失败，请重试。
-                    </ErrorMessage>
+                    </SC.ErrorMessage>
                 )}
-            </CharacterUsageContent>
+            </SC.CharacterUsageContent>
         </OptionsSection>
     )
 }

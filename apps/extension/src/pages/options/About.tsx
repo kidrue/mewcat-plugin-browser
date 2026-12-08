@@ -1,6 +1,5 @@
 import { useAtom, useSetAtom } from "jotai"
 import * as React from "react"
-import styled from "styled-components"
 
 import { InfoDisplay, ToggleRow } from "@/components"
 import { AuthorAnalyticsEntry } from "@/components/Analytics"
@@ -12,125 +11,10 @@ import {
     OptionsPageIntro
 } from "@/components/OptionsPageLayout"
 import OptionsSection, { OptionsSectionNote } from "@/components/OptionsSection"
-import { SkyReadingPortrait } from "@/components/SkyArtwork"
 import { EXTENSION_INFO } from "@/constants"
 import { configAtom, updateConfigAtom } from "@/state"
 
-const Page = styled.div`
-    display: grid;
-    gap: var(--space-6);
-
-    > * {
-        min-width: 0;
-        margin-bottom: 0;
-    }
-`
-
-const Details = styled.div`
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5);
-
-    > * {
-        min-width: 0;
-        margin-bottom: 0;
-        overflow-wrap: anywhere;
-    }
-
-    @media (max-width: 560px) {
-        grid-template-columns: 1fr;
-    }
-`
-
-const RepositoryLink = styled.a`
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--space-1);
-    color: var(--primary-color);
-
-    &:hover {
-        color: var(--primary-hover);
-    }
-
-    &:focus-visible {
-        outline: 2px solid var(--primary-color);
-        outline-offset: 4px;
-        border-radius: var(--radius-sm);
-    }
-`
-
-const InfoActions = styled.div`
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-4);
-    margin-top: var(--space-4);
-`
-
-const ReadingFeatures = styled.div`
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 172px;
-    gap: var(--space-6);
-    align-items: center;
-
-    @media (max-width: 760px) {
-        grid-template-columns: minmax(0, 1fr);
-    }
-`
-
-const ReadingPortrait = styled(SkyReadingPortrait)`
-    width: 172px;
-    height: 200px;
-    object-fit: cover;
-    object-position: center 24%;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-xl);
-
-    @media (max-width: 760px) {
-        display: none;
-    }
-`
-
-const FeatureList = styled.dl`
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-6);
-    margin: 0;
-
-    > div {
-        min-width: 0;
-    }
-
-    > div + div {
-        padding-left: var(--space-6);
-        border-left: 1px solid var(--border-light);
-    }
-
-    dt {
-        margin-bottom: var(--space-2);
-        color: var(--text-primary);
-        font-weight: var(--font-weight-semibold);
-    }
-
-    dd {
-        margin: 0;
-        color: var(--text-secondary);
-        line-height: var(--line-height-relaxed);
-        font-size: var(--font-size-sm);
-    }
-
-    @media (max-width: 760px) {
-        grid-template-columns: 1fr;
-
-        > div + div {
-            padding-left: 0;
-            padding-top: var(--space-5);
-            border-left: 0;
-            border-top: 1px solid var(--border-light);
-        }
-    }
-`
+import * as SC from "./styles"
 
 export const About: React.FC = () => {
     const [config] = useAtom(configAtom)
@@ -138,7 +22,7 @@ export const About: React.FC = () => {
     const updateConfig = useSetAtom(updateConfigAtom)
 
     return (
-        <Page>
+        <SC.Page>
             <OptionsPageIntro
                 scene="coast"
                 icon="mail"
@@ -152,7 +36,7 @@ export const About: React.FC = () => {
                     title="扩展信息"
                     description="mewCat · 译趣喵，让每一页文字更容易理解。"
                 >
-                    <Details>
+                    <SC.Details>
                         <InfoDisplay
                             label="版本号"
                             value={EXTENSION_INFO.version}
@@ -164,10 +48,10 @@ export const About: React.FC = () => {
                                 author={EXTENSION_INFO.author}
                             />
                         </div>
-                    </Details>
-                    <InfoActions>
+                    </SC.Details>
+                    <SC.InfoActions>
                         <FeedbackButton />
-                        <RepositoryLink
+                        <SC.RepositoryLink
                             href={EXTENSION_INFO.repositoryUrl}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -175,8 +59,8 @@ export const About: React.FC = () => {
                             title="在新标签页打开 GitHub 仓库"
                         >
                             <GitHubIcon />
-                        </RepositoryLink>
-                    </InfoActions>
+                        </SC.RepositoryLink>
+                    </SC.InfoActions>
                 </OptionsSection>
                 <OptionsSection
                     artwork="archive"
@@ -203,8 +87,8 @@ export const About: React.FC = () => {
                 artwork="desk"
                 icon="book"
             >
-                <ReadingFeatures>
-                    <FeatureList>
+                <SC.ReadingFeatures>
+                    <SC.FeatureList>
                         <div>
                             <dt>网页翻译</dt>
                             <dd>
@@ -221,10 +105,10 @@ export const About: React.FC = () => {
                                 识别图片中的文字，使用配置的翻译服务阅读图片内容。
                             </dd>
                         </div>
-                    </FeatureList>
-                    <ReadingPortrait />
-                </ReadingFeatures>
+                    </SC.FeatureList>
+                    <SC.ReadingPortrait />
+                </SC.ReadingFeatures>
             </OptionsSection>
-        </Page>
+        </SC.Page>
     )
 }

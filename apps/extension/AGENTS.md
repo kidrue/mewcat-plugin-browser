@@ -28,6 +28,13 @@
 - 在组件渲染体内声明的具名函数用 `useCallback` 包裹。传给 Hook、`map`、`filter` 的就地回调可直接传入。`useMemo`、`useCallback` 和 `useEffect` 的依赖数组按实际引用填写。
 - 每条代码注释写成一句、一行，说明业务意图或边界约束。
 
+### CSS-in-JS
+
+- 通过 `styled` 定义的样式组件只放在所属组件的 `.tsx` 文件或同级 `styles.ts` 中，始终在模块顶层声明。
+- 按每个组件实现文件的私有 `styled` 声明数决定位置。1 至 5 个（含 5 个）写在 `.tsx` 中，用 `SCx` 加语义名称，如 `SCxButton`。出现第 6 个时，将该文件的整组样式移入同级 `styles.ts`。多个组件共用的样式放在 `styles.ts`，数量不限。`css` 片段和 `keyframes` 动画不计入数量。
+- `styles.ts` 中使用具名导出，组件名使用 `PascalCase`，如 `Button`。直接使用该文件时写 `import * as SC from "./styles"`，在 JSX 中写 `<SC.Button />`。
+- 对外公开的组件通过模块公开入口导出。可复用的 `css` 片段与主题变量按职责放入共享样式目录。
+
 ### 命名、导入与规则归属
 
 - 组件、类和类型使用 `PascalCase`，函数和变量使用 `camelCase`，自定义 Hook 使用 `use` 前缀，业务目录名使用 `kebab-case`。
@@ -46,6 +53,8 @@
 - 将源码目录深度、组件目录和公开入口、格式、Lint、类型检查、相关测试与构建纳入 CI。失败时应能定位到违规路径或失败用例。
 
 ## 浏览器扩展补充约定
+
+- 扩展 UI 的视觉风格、控件状态、插画和动效以 [ui-stytle.md](docs/ui-stytle.md) 为准。
 
 - 遵循[仓库约定](../../AGENTS.md)。新增功能分析须考虑 Chrome MV3、CSP 和跨域限制。已发布共享协议的兼容要求以仓库约定为准。
 - WXT 注册、初始化和挂载位于 `src/entrypoints/`，页面布局和页面级状态位于 `src/pages/`，网页集成位于 `src/contents/`，翻译及相关业务按功能放入 `src/features/`。

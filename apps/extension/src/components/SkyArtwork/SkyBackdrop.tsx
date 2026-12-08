@@ -1,6 +1,6 @@
 import type React from "react"
 
-import { ArtworkImage } from "./styles"
+import * as SC from "./styles"
 import type { SkyBackdropProps } from "./types"
 import { getSkySceneUrl } from "./utils"
 
@@ -10,7 +10,7 @@ export const SkyBackdrop: React.FC<SkyBackdropProps> = ({
     scene = "postOffice"
 }) => {
     return (
-        <ArtworkImage
+        <SC.ArtworkImage
             className={className}
             src={getSkySceneUrl(scene)}
             alt=""

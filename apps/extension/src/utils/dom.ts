@@ -593,63 +593,49 @@ export function safeRemoveElement(element: Element): void {
     }
 }
 
-//边界计算，得出选中内容的边界
-// 计算元素b相对于锚点a的合适位置
-/** @param a 锚点元素的位置信息 */
-/** @param b 需要定位的元素的位置信息 */
-/** @returns 包含top和left的位置对象 */
+// 工具栏沿用旧划词按钮的锚点，优先在松手位置上方居中显示。
+export function positionSelectionToolbar(x: number, y: number, bar: DOMRect) {
+    const margin = 8
+    const above = y - margin - bar.height
+    return {
+        left: Math.max(
+            margin,
+            Math.min(x - bar.width / 2, window.innerWidth - margin - bar.width)
+        ),
+        top: Math.max(
+            margin,
+            Math.min(
+                above >= margin ? above : y + margin,
+                window.innerHeight - margin - bar.height
+            )
+        )
+    }
+}
+
 export function calculatePosition(
-    aRect: DOMRect,
-    bRect: DOMRect,
-    options?: {
-        offset?: {
-            x?: number
-            y?: number
-        }
-    }
+    anchor: DOMRect,
+    panel: DOMRect,
+    selectionTop = anchor.top
 ): { top: number; left: number } {
-    const { offset } = options || {}
-    const { x: offsetX = 0, y: offsetY = 16 } = offset || {}
-    // 获取窗口尺寸
-    const windowWidth = window.innerWidth
-    const windowHeight = window.innerHeight
-
-    // 基础位置：b在a的正下方，左对齐
-    let top = aRect.top + aRect.height
-    let left = aRect.left
-
-    // 检查b的高度是否超出a的高度和y坐标总和
-    // 如果超出，则翻转到a的上方
-    const isOverturn = bRect.height + aRect.top + aRect.height > windowHeight
-    if (isOverturn) {
-        top = aRect.top - bRect.height
+    const margin = 8
+    const below = anchor.bottom + margin
+    const above = selectionTop - margin - panel.height
+    const fitsBelow = below + panel.height <= window.innerHeight - margin
+    const moreRoomBelow = window.innerHeight - anchor.bottom >= selectionTop
+    const top = fitsBelow || (above < margin && moreRoomBelow) ? below : above
+    return {
+        top: Math.max(
+            margin,
+            Math.min(top, window.innerHeight - panel.height - margin)
+        ),
+        left: Math.max(
+            margin,
+            Math.min(
+                anchor.right - panel.width,
+                window.innerWidth - panel.width - margin
+            )
+        )
     }
-
-    // 检查b的右侧是否超出窗口宽度
-    // 如果超出，则让b的右侧紧贴窗口右侧
-    const bRight = aRect.left + bRect.width
-    if (bRight > windowWidth) {
-        left = windowWidth - bRect.width
-    }
-
-    if (offsetX || offsetY) {
-        top = (isOverturn ? -offsetY : offsetY) + top || 0
-        left += offsetX || 0
-    }
-
-    const viewportMargin = 8
-    const maxLeft = Math.max(
-        viewportMargin,
-        windowWidth - bRect.width - viewportMargin
-    )
-    const maxTop = Math.max(
-        viewportMargin,
-        windowHeight - bRect.height - viewportMargin
-    )
-    left = Math.min(Math.max(left, viewportMargin), maxLeft)
-    top = Math.min(Math.max(top, viewportMargin), maxTop)
-
-    return { top, left }
 }
 
 // 插入到指定节点的后面

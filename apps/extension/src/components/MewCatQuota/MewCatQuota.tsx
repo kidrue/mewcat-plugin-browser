@@ -1,13 +1,26 @@
 import type React from "react"
 import { useEffect, useState } from "react"
+import styled from "styled-components"
 
 import Button from "@/components/Button"
 import { sendMessage } from "@/messaging"
 import type { MewCatUsageResponse } from "@/types/mewcatUsage"
 
 import { resetTime } from "./constants"
-import { Quota } from "./styles"
 import { format } from "./utils"
+
+const SCxQuota = styled.section`
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+
+    p {
+        margin: 0 0 var(--space-1);
+    }
+`
 
 export const MewCatQuota: React.FC = () => {
     const [request, setRequest] = useState(0)
@@ -39,7 +52,7 @@ export const MewCatQuota: React.FC = () => {
     const details = response?.success ? response.data : null
 
     return (
-        <Quota aria-label="mewCat 每日免费额度">
+        <SCxQuota aria-label="mewCat 每日免费额度">
             <div role="status">
                 {details ? (
                     <>
@@ -83,6 +96,6 @@ export const MewCatQuota: React.FC = () => {
                     {details ? "刷新额度" : "重试"}
                 </Button>
             )}
-        </Quota>
+        </SCxQuota>
     )
 }

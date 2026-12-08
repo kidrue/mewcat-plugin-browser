@@ -1,6 +1,6 @@
 import styled from "styled-components"
 
-export const SCxListContainer = styled.div`
+export const ListContainer = styled.div`
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
     max-height: 220px;
@@ -27,7 +27,7 @@ export const SCxListContainer = styled.div`
     }
 `
 
-export const SCxListItem = styled.div`
+export const ListItem = styled.div`
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -45,7 +45,7 @@ export const SCxListItem = styled.div`
     }
 `
 
-export const SCxListItemText = styled.span`
+export const ListItemText = styled.span`
     font-size: var(--font-size-sm);
     color: var(--text-primary);
     font-weight: var(--font-weight-normal);
@@ -63,7 +63,7 @@ export const SCxListItemText = styled.span`
     }
 `
 
-export const SCxDeleteButton = styled.button`
+export const DeleteButton = styled.button`
     background: transparent;
     color: var(--text-tertiary);
     border: none;
@@ -91,13 +91,13 @@ export const SCxDeleteButton = styled.button`
     }
 `
 
-export const SCxAddForm = styled.div`
+export const AddForm = styled.div`
     display: flex;
     gap: var(--space-2);
     margin-top: var(--space-3);
 `
 
-export const SCxInput = styled.input`
+export const Input = styled.input`
     flex: 1;
     padding: 0 var(--space-3);
     height: 36px;
@@ -125,7 +125,7 @@ export const SCxInput = styled.input`
     }
 `
 
-export const SCxAddButton = styled.button`
+export const AddButton = styled.button`
     background: var(--primary-color);
     color: var(--text-inverse);
     border: none;
