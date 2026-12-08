@@ -3,7 +3,7 @@ import React from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import SelectionToolbar from "../src/components/SelectionToolbar"
+import SelectionToolbar, { SelectionCopy } from "../src/components/SelectionToolbar"
 
 const act = (
     React as typeof React & {
@@ -11,12 +11,12 @@ const act = (
     }
 ).unstable_act
 let root: Root
-let props: React.ComponentProps<typeof SelectionToolbar>
+let props: React.ComponentProps<typeof SelectionToolbar> & React.ComponentProps<typeof SelectionCopy>
 const writeText = vi.fn()
 const button = (label: string) =>
     document.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!
 const render = async () => {
-    await act(async () => root.render(<SelectionToolbar {...props} />))
+    await act(async () => root.render(<><SelectionToolbar {...props} /><SelectionCopy {...props} /></>))
 }
 
 beforeEach(() => {

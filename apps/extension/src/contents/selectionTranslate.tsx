@@ -1,24 +1,38 @@
 import { useAtom } from "jotai"
 import type React from "react"
-import { useCallback, useState } from "react"
 import styled from "styled-components"
 
 import "@/styles/theme.scss"
 
 import SelectionToolbar from "@/components/SelectionToolbar"
+import { getAssetUrl } from "@/components/SkyArtwork"
 import { TranslateTextPanel } from "@/components/TranslateTextPanel"
+import { languages } from "@/constants"
 import { UI_FONT_FAMILY } from "@/constants/fonts"
-import type { SelectionAction } from "@/features/selection-translation"
 import { useSelectionTranslate } from "@/hooks/useSelectionTranslate"
-import type { SelectionResult } from "@/hooks/useSelectionTranslation"
 import { configAtom } from "@/state"
 
 export const getShadowHostId = () => "mewcat-overlay-selection"
 
 const actionItems = [
-    { action: "translate", label: "翻译", heading: "译文" },
-    { action: "explain", label: "解释", heading: "语境解释" },
-    { action: "summary", label: "总结", heading: "选段要点" }
+    {
+        action: "translate",
+        label: "翻译",
+        heading: "译文",
+        art: "sidepanel-post-office.webp"
+    },
+    {
+        action: "explain",
+        label: "解释",
+        heading: "语境解释",
+        art: "reading-guide.webp"
+    },
+    {
+        action: "summary",
+        label: "总结",
+        heading: "选段要点",
+        art: "usage-ledger.webp"
+    }
 ] as const
 
 const SCxOverlay = styled.div`
@@ -81,27 +95,61 @@ const SCxCard = styled.section`
     max-height: min(60vh, calc(100vh - 68px));
     overflow: auto;
     box-sizing: border-box;
-    background: rgba(252, 254, 255, 0.98);
+    background: #fffefa;
+    overscroll-behavior: contain;
     border: 1px solid #c5ddeb;
     border-radius: var(--radius-xl, 14px);
     box-shadow: 0 8px 28px rgba(32, 59, 87, 0.15);
 `
 
-const SCxHeader = styled.div`
-    padding: 7px 12px 7px 16px;
+const SCxHeader = styled.div<{ $art: string }>`
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    min-height: 70px;
+    padding: 10px 12px 10px 16px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    border-bottom: 1px solid #dbeaf4;
-    background: linear-gradient(100deg, #eaf5ff, #f9fcff);
+    gap: 10px;
+    color: #254d6a;
+    background: #e5f1f8;
+    border-bottom: 1px solid #31577518;
+    [data-mode="explain"] & {
+        color: #38625e;
+        background: #e3eee9;
+    }
+    [data-mode="summary"] & {
+        color: #785538;
+        background: #f5e8d5;
+    }
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 0 33%;
+        z-index: -1;
+        background: url("${p => p.$art}") center 75% / cover no-repeat;
+        mask-image: linear-gradient(to right, transparent, #000 44%);
+    }
+    img {
+        width: 28px;
+        height: 32px;
+        object-fit: contain;
+        background: #fffcf2;
+        padding: 3px;
+        border: 2px dotted #b2cad3;
+        transform: rotate(-6deg);
+    }
     h2 {
-        display: flex;
-        align-items: center;
-        gap: 7px;
         margin: 0;
-        color: #265e89;
-        font: 600 14px/1.5 ${UI_FONT_FAMILY};
+        font: 600 17px/1.35 ${UI_FONT_FAMILY};
+        letter-spacing: 0.06em;
+    }
+    small {
+        font-size: 11px;
+    }
+    > :last-child {
+        margin-left: auto;
+        align-self: flex-start;
     }
 `
 
@@ -112,22 +160,10 @@ export const SelectionTranslate: React.FC = () => {
             config
         })
     const item = actionItems.find(entry => entry.action === state.action)
-    const [snapshot, setSnapshot] = useState<{
-        text: string
-        action?: SelectionAction
-        result: SelectionResult
-    }>()
-    const onResultChange = useCallback(
-        (result: SelectionResult) => {
-            setSnapshot({ text: state.text, action: state.action, result })
-        },
-        [state.text, state.action]
-    )
-    const result =
-        snapshot?.text === state.text && snapshot.action === state.action
-            ? snapshot.result
-            : { mode: state.action ?? "translate", value: "", loading: true }
-
+    const targetLabel =
+        languages.languages.find(
+            language => language.value === config.targetLanguage
+        )?.label ?? config.targetLanguage
     return (
         <SCxOverlay
             ref={containerRef}
@@ -157,13 +193,21 @@ export const SelectionTranslate: React.FC = () => {
                 <SCxCard
                     ref={cardRef}
                     style={state.cardPosition}
+                    data-mode={item.action}
                     aria-label={item.heading}
                 >
-                    <SCxHeader>
-                        <h2>{item.heading}</h2>
+                    <SCxHeader
+                        $art={getAssetUrl("assets/sky-letter/" + item.art)}
+                    >
+                        <img
+                            src={getAssetUrl("assets/sky-letter/icon-mail.png")}
+                            alt=""
+                        />
+                        <div>
+                            <h2>{item.heading}</h2>
+                            <small>目标语言 · {targetLabel}</small>
+                        </div>
                         <SelectionToolbar
-                            result={result}
-                            active={state.isVisible}
                             pinned={pinned}
                             onTogglePinned={actions.togglePinned}
                             onClose={actions.hideAll}
@@ -175,7 +219,6 @@ export const SelectionTranslate: React.FC = () => {
                         action={item.action}
                         pageTitle={document.title}
                         context={state.context}
-                        onResultChange={onResultChange}
                     />
                 </SCxCard>
             )}

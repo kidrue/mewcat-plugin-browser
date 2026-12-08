@@ -1,5 +1,6 @@
 import styled from "styled-components"
 
+import { getAssetUrl } from "@/components/SkyArtwork"
 import { UI_FONT_FAMILY } from "@/constants/fonts"
 
 export const Container = styled.div`
@@ -8,17 +9,41 @@ export const Container = styled.div`
     color: #203b57;
     position: relative;
     width: 100%;
-    max-height: 360px;
     gap: 10px;
-    background: linear-gradient(
-        150deg,
-        rgba(234, 246, 255, 0.62),
-        rgba(255, 255, 255, 0.96) 70%
-    );
+    background: #fffefa;
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    overflow: hidden auto;
+    &[data-action="translate"] {
+        padding-top: 0;
+        gap: 0;
+    }
+    &[data-action="translate"] > :first-child {
+        padding: 16px 18px 24px;
+        margin: 0 -16px;
+        position: relative;
+        isolation: isolate;
+        background: linear-gradient(150deg, #fffdf6, #fbfcf9 65%, #eef6fa);
+    }
+    &[data-action="translate"] > :first-child::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: auto 0 0 auto;
+        width: 58%;
+        height: min(64px, 100%);
+        background: url("${getAssetUrl("assets/sky-letter/cloud-coast.png")}")
+            right 71% / 230px auto no-repeat;
+        opacity: 0.38;
+        mask-image: radial-gradient(
+            ellipse at right bottom,
+            #000 10%,
+            transparent 76%
+        );
+        pointer-events: none;
+    }
+    padding-bottom: 6px;
+
     box-sizing: border-box;
 `
 
@@ -38,8 +63,15 @@ export const Text = styled.div.withConfig({
     width: 100%;
     position: relative;
     box-sizing: border-box;
-    padding: 4px 20px 4px 12px;
-    border-inline-start: 3px solid #80b7e1;
+    [data-action="translate"] & {
+        line-height: 1.9;
+        font-size: 16px;
+        background: repeating-linear-gradient(
+            to bottom,
+            transparent 0 calc(1.9em - 1px),
+            #749bb225 calc(1.9em - 1px) 1.9em
+        );
+    }
     font-size: 15px;
     font-weight: 400;
     line-height: 1.8;
@@ -97,8 +129,15 @@ export const ExplanationText = styled.div`
     color: #203b57;
     font-size: 14px;
     line-height: 1.8;
-    padding-inline-start: 12px;
-    border-inline-start: 3px solid #80b7e1;
+    [data-action="explain"] & :is(h1, h2, h3, strong) {
+        color: #38625e;
+        background: linear-gradient(transparent 65%, #e3eee9 65%);
+        width: fit-content;
+    }
+    [data-action="summary"] & li::marker {
+        color: #a67642;
+    }
+
     li::marker {
         color: #2878c8;
     }
@@ -218,5 +257,31 @@ export const Source = styled.details`
         line-height: 1.65;
         overflow-wrap: anywhere;
         white-space: pre-wrap;
+    }
+`
+
+export const Footer = styled.footer`
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    align-items: start;
+    padding-top: 7px;
+    background: repeating-linear-gradient(
+            to right,
+            #bed0da 0 2px,
+            transparent 2px 6px
+        )
+        left top/100% 1px no-repeat;
+    > details {
+        grid-column: 1/-1;
+        grid-row: 1;
+    }
+    > details summary {
+        padding: 4px 0;
+        max-width: calc(100% - 90px);
+    }
+    > div {
+        grid-column: 2;
+        grid-row: 1;
     }
 `

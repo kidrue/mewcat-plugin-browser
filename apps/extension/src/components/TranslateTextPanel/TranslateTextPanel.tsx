@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef } from "react"
 import type { Components } from "react-markdown"
 import Markdown from "react-markdown"
 
+import { SelectionCopy } from "@/components/SelectionToolbar"
 import { notifySelectionTranslationFinished } from "@/features/selection-translation"
 import { useSelectionTranslation } from "@/hooks/useSelectionTranslation"
 import { useConfig } from "@/state/config"
@@ -76,13 +77,7 @@ export const TranslateTextPanel: React.FC<TranslateTextPanelProps> = ({
     )
 
     return (
-        <SC.Container aria-busy={loading}>
-            {action && data && (
-                <SC.Source>
-                    <summary>原文</summary>
-                    <blockquote>{data}</blockquote>
-                </SC.Source>
-            )}
+        <SC.Container aria-busy={loading} data-action={action}>
             {action && action !== "translate" && value ? (
                 <SC.ExplanationText>
                     <Markdown
@@ -115,7 +110,7 @@ export const TranslateTextPanel: React.FC<TranslateTextPanelProps> = ({
                     {value && (
                         <SC.Text loading={loading}>
                             {action ? value : `译文：${value}`}
-                            {!loading && !error && (
+                            {!action && !loading && !error && (
                                 <TranslationMark placement="corner" />
                             )}
                         </SC.Text>
@@ -155,6 +150,15 @@ export const TranslateTextPanel: React.FC<TranslateTextPanelProps> = ({
                 </SC.TranslationContent>
             )}
             {notice && <SC.AiNotice role="status">{notice}</SC.AiNotice>}
+            {action && data && (
+                <SC.Footer>
+                    <SC.Source>
+                        <summary>查看原文</summary>
+                        <blockquote>{data}</blockquote>
+                    </SC.Source>
+                    <SelectionCopy active={active} result={result} />
+                </SC.Footer>
+            )}
         </SC.Container>
     )
 }

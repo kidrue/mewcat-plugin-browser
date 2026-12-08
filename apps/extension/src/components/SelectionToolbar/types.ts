@@ -1,8 +1,11 @@
 import type { SelectionResult } from "@/hooks/useSelectionTranslation"
 
-export interface SelectionToolbarProps {
+export interface SelectionCopyProps {
     result: SelectionResult
     active: boolean
+}
+
+export interface SelectionToolbarProps {
     pinned: boolean
     onTogglePinned: () => void
     onClose: () => void

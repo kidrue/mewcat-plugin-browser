@@ -26,7 +26,7 @@ export interface SelectionState {
         top: number
         left: number
     }
-    cardPosition?: { top: number; left: number }
+    cardPosition?: { top: number; left: number; maxHeight: number }
     offscreen?: boolean
     isVisible: boolean
     action?: SelectionAction
@@ -125,17 +125,29 @@ export function useSelectionTranslate({
             const bar = container.getBoundingClientRect()
             const position = positionSelectionToolbar(x, y, bar)
             const card = cardRef.current
-            const cardPosition = card
-                ? calculatePosition(
-                      new DOMRect(
-                          position.left,
-                          position.top,
-                          bar.width,
-                          bar.height
-                      ),
-                      card.getBoundingClientRect()
-                  )
-                : undefined
+            let cardPosition: SelectionState["cardPosition"]
+            if (card) {
+                const anchor = new DOMRect(
+                    position.left,
+                    position.top,
+                    bar.width,
+                    bar.height
+                )
+                const maxHeight = Math.max(
+                    1,
+                    Math.max(anchor.top, window.innerHeight - anchor.bottom) -
+                        16
+                )
+                const height = Math.min(
+                    card.scrollHeight + card.offsetHeight - card.clientHeight,
+                    maxHeight
+                )
+                const panel = new DOMRect(0, 0, card.offsetWidth, height)
+                cardPosition = {
+                    ...calculatePosition(anchor, panel),
+                    maxHeight
+                }
+            }
             const offscreen =
                 !pinnedRef.current &&
                 (bounds.bottom <= 0 || bounds.top >= window.innerHeight)
@@ -145,6 +157,7 @@ export function useSelectionTranslate({
                 prev.position.left === position.left &&
                 prev.cardPosition?.left === cardPosition?.left &&
                 prev.cardPosition?.top === cardPosition?.top &&
+                prev.cardPosition?.maxHeight === cardPosition?.maxHeight &&
                 prev.offscreen === offscreen
             ) {
                 return prev
