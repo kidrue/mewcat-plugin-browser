@@ -35,10 +35,12 @@ export const TranslateTextPanel: React.FC<TranslateTextPanelProps> = ({
     context,
     active = true,
     action,
+    actionConfig,
     onFinished,
     onResultChange
 }) => {
-    const config = useConfig()
+    const currentConfig = useConfig()
+    const config = actionConfig ?? currentConfig
 
     const { result, retry } = useSelectionTranslation(
         config,
@@ -129,7 +131,9 @@ export const TranslateTextPanel: React.FC<TranslateTextPanelProps> = ({
                                       ? "正在解释…"
                                       : mode === "analyzing"
                                         ? "识别术语中..."
-                                        : "翻译中..."}
+                                        : mode === "translate"
+                                          ? "翻译中..."
+                                          : "正在处理选中文字…"}
                             </SC.LoadingText>
                         </SC.LoadingContainer>
                     )}

@@ -1,6 +1,7 @@
 export const TOKEN_USAGE_FEATURES = [
     "page-translation",
     "selection-translation",
+    "selection-action",
     "concept-explanation",
     "page-summary",
     "image-translation"

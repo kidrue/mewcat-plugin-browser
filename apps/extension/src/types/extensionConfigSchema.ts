@@ -27,6 +27,12 @@ export const BaseModelSchema = z.object({
     })
 })
 
+export const CustomSelectionActionSchema = z.object({
+    id: z.string().trim().min(1),
+    title: z.string().trim().min(1),
+    prompt: z.string().trim().min(1)
+})
+
 const extensionConfigShape = {
     isSelectedTranslate: z.boolean(),
     targetLanguage: z.string(),
@@ -56,6 +62,14 @@ const extensionConfigShape = {
     maxRequestsPerSecond: z.number().finite().positive().optional(),
     maxTextLengthPerRequest: z.number().finite().positive().optional(),
     selectionTriggerMode: z.enum(["direct", "dot", "shift", "ctrl"]),
+    selectionActions: z
+        .array(CustomSelectionActionSchema)
+        .refine(
+            actions =>
+                new Set(actions.map(action => action.id)).size ===
+                actions.length
+        )
+        .optional(),
     selectionInteractionMode: z.enum(["click", "hover"]).optional(),
     selectionDisabledSites: z.array(z.string()).optional(),
     extensionEnabled: z.boolean().optional(),

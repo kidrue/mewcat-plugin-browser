@@ -4,7 +4,12 @@ import { BackgroundResponseError } from "./BackgroundResponseError"
 import { sendMessage } from "./index"
 
 export interface MewCatCompletionRequest {
-    feature: "translation" | "page-summary"
+    feature:
+        | "translation"
+        | "page-summary"
+        | "selection-explanation"
+        | "selection-summary"
+        | "selection-action"
     input: ChatCompletionInput
 }
 

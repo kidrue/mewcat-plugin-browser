@@ -14,7 +14,11 @@ import type {
     AnalyticsResponse
 } from "@/types/analytics"
 import type { CanvasHookError } from "@/types/canvas-hook"
-import type { DeepPartial, ExtensionConfig } from "@/types/config"
+import type {
+    CustomSelectionAction,
+    DeepPartial,
+    ExtensionConfig
+} from "@/types/config"
 import type { FeedbackResponse, FeedbackSubmission } from "@/types/feedback"
 import type { MewCatUsageResponse } from "@/types/mewcatUsage"
 import type { UnifiedRequestBody, UnifiedResponse } from "@/types/request"
@@ -136,6 +140,11 @@ export interface LegacyTranslateImageResponse {
 }
 
 export type ConfigUpdateRequest =
+    | {
+          type: "selection-action"
+          previous: CustomSelectionAction | null
+          next: CustomSelectionAction | null
+      }
     | { type: "patch"; updates: DeepPartial<ExtensionConfig> }
     | { type: "model"; updates: { id: string } & DeepPartial<BaseModel> }
 

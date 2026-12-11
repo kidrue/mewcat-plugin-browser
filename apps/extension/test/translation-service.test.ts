@@ -6,20 +6,23 @@ import {
     MEWCAT_TRANSLATE_MODEL_ID,
     MICROSOFT_TRANSLATE_MODEL_ID
 } from "../src/constants/translationServices"
-import type { MewCatCompletionRequest } from "../src/messaging/mewcatCompletion"
-import type { ModelGatewayRequest } from "../src/messaging/modelGatewayContracts"
-import { normalizeTranslationServiceSelection } from "../src/state/translationService"
 import type { TranslateRequestSender } from "../src/features/translation-services/GoogleTranslator"
 import {
     ConceptExplanationUnavailableError,
     explainConcept,
     getConceptExplanationErrorMessage,
+    getSelectionPromptPreview,
     hasAITranslationEnabled,
+    runCustomSelectionAction,
     streamConceptExplanation,
+    summarizeSelection,
     translateBatch,
     translateText,
     type TranslationRuntimeConfig
 } from "../src/features/translation-services/translationService"
+import type { MewCatCompletionRequest } from "../src/messaging/mewcatCompletion"
+import type { ModelGatewayRequest } from "../src/messaging/modelGatewayContracts"
+import { normalizeTranslationServiceSelection } from "../src/state/translationService"
 import { AiModel_Platform_Enum, AiRole, type BaseModel } from "../src/types"
 import { RequestType } from "../src/types/request"
 
@@ -46,6 +49,68 @@ const createConfig = (
 })
 
 describe("functional translation service", () => {
+    it("sends custom instructions and the selection separately to the selected AI service", async () => {
+        const messages = [
+            { role: "system", content: "改善表达" },
+            { role: "user", content: "Only this selection" }
+        ]
+        const response = { success: true as const, text: "结果" }
+        const deps = {
+            mewcatCompletionSender: vi.fn().mockResolvedValue(response),
+            modelGatewaySender: vi.fn().mockResolvedValue(response)
+        }
+        const run = (id: string) =>
+            runCustomSelectionAction(
+                createConfig(id),
+                messages[0].content,
+                messages[1].content,
+                deps
+            )
+        await expect(run(MEWCAT_TRANSLATE_MODEL_ID)).resolves.toBe("结果")
+        expect(deps.mewcatCompletionSender).toHaveBeenCalledWith({
+            feature: "selection-action",
+            input: { messages }
+        })
+        await expect(run(model.id)).resolves.toBe("结果")
+        expect(deps.modelGatewaySender).toHaveBeenCalledWith(
+            expect.objectContaining({
+                model,
+                feature: "selection-action",
+                messages
+            })
+        )
+        await expect(run(GOOGLE_TRANSLATE_MODEL_ID)).rejects.toThrow()
+        expect(deps.modelGatewaySender).toHaveBeenCalledTimes(1)
+        expect(deps.mewcatCompletionSender).toHaveBeenCalledTimes(1)
+    })
+
+    it("previews the same translation instructions sent to the gateway", async () => {
+        const config = {
+            ...createConfig(MEWCAT_TRANSLATE_MODEL_ID),
+            mewcatTranslationPrompt: "保留术语"
+        }
+        const send = vi.fn(async (_request: MewCatCompletionRequest) => ({
+            success: true as const,
+            text: '{"translations":["译文"]}'
+        }))
+        await translateText(
+            config,
+            [{ role: "user", content: "source" }],
+            "fr",
+            {},
+            { mewcatCompletionSender: send }
+        )
+        const preview = getSelectionPromptPreview("translate", config, "fr")
+        expect(preview).toBe(send.mock.calls[0][0].input.messages[0].content)
+        expect(preview).toContain("保留术语")
+        expect(
+            getSelectionPromptPreview(
+                "translate",
+                createConfig(GOOGLE_TRANSLATE_MODEL_ID),
+                "fr"
+            )
+        ).toContain("无需提示词")
+    })
     it("passes the selected role and prompt into mewCat's chat completions without sending model credentials", async () => {
         const send = vi.fn(async (_request: MewCatCompletionRequest) => ({
             success: true as const,
@@ -142,7 +207,6 @@ describe("functional translation service", () => {
     it.each([
         GOOGLE_TRANSLATE_MODEL_ID,
         MICROSOFT_TRANSLATE_MODEL_ID,
-        MEWCAT_TRANSLATE_MODEL_ID,
         "missing-model"
     ])(
         "does not switch models for regular or streaming concept explanation: %s",
@@ -769,20 +833,40 @@ describe("functional translation service", () => {
         expect(modelGatewayCalled).toBe(false)
     })
 
-    it("mewCat 翻译不计为 AI 用量，概念解释不切换到其他 LLM", async () => {
-        let request: ModelGatewayRequest | undefined
-        const config = createConfig(MEWCAT_TRANSLATE_MODEL_ID)
-        expect(hasAITranslationEnabled(config)).toBe(false)
-
+    it("uses the built-in mewCat gateway for both selection actions", async () => {
+        const config = createConfig(MEWCAT_TRANSLATE_MODEL_ID, [])
+        const send = vi.fn(async (_request: MewCatCompletionRequest) => ({
+            success: true as const,
+            text: "结果"
+        }))
+        const deps = {
+            mewcatCompletionSender: send,
+            modelGatewaySender: vi.fn(),
+            modelGatewayStreamSender: vi.fn()
+        }
+        const onDelta = vi.fn()
         await expect(
-            explainConcept(config, { text: "Ada Lovelace" }, "zh-CN", {
-                modelGatewaySender: async value => {
-                    request = value
-                    return { success: true, text: "类别：人物" }
-                }
-            })
-        ).rejects.toBeInstanceOf(ConceptExplanationUnavailableError)
-        expect(request).toBeUndefined()
+            streamConceptExplanation(
+                config,
+                { text: "gravity" },
+                "zh-CN",
+                { onDelta },
+                deps
+            )
+        ).resolves.toBe("结果")
+        await expect(
+            summarizeSelection(config, "some text", "zh-CN", deps)
+        ).resolves.toBe("结果")
+        expect(onDelta).toHaveBeenCalledWith("结果")
+        expect(send.mock.calls.map(([r]) => r.feature)).toEqual([
+            "selection-explanation",
+            "selection-summary"
+        ])
+        expect(send.mock.calls[1][0].input.messages[1].content).toBe(
+            "some text"
+        )
+        expect(deps.modelGatewaySender).not.toHaveBeenCalled()
+        expect(deps.modelGatewayStreamSender).not.toHaveBeenCalled()
     })
 
     it("reports AI usage only for a selected LLM model", () => {

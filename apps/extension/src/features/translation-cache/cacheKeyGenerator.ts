@@ -1,12 +1,7 @@
 // 缓存键生成器
 // 负责生成标准化的缓存键
 
-import {
-    extractTextTemplate,
-    hashText,
-    hashTextSync,
-    normalizeText
-} from "./textNormalizer"
+import { hashText, normalizeText } from "./textNormalizer"
 import type { CacheKeyParams } from "./types"
 
 // 生成缓存键（异步版本，使用 SHA-256）
@@ -26,16 +21,7 @@ export async function generateCacheKey(
         context = ""
     } = params
 
-    // 1. 规范化文本
-    const normalizedText = normalizeText(text)
-
-    // 2. 提取模板（处理动态文本）
-    const { template, hasVariables } = extractTextTemplate(normalizedText)
-
-    // 3. 使用模板或原文本
-    const keyText = hasVariables ? template : normalizedText
-
-    // 4. 对长文本使用哈希，短文本直接使用
+    const keyText = normalizeText(text)
     let textKey = keyText
     if (keyText.length > 100) {
         // HTTP 页没有 SubtleCrypto；保留完整文本，避免弱哈希碰撞导致串译文。
@@ -44,7 +30,7 @@ export async function generateCacheKey(
             : `text:${keyText.length}:${keyText}`
     }
 
-    // 5. 组合生成键
+    // 语言、模型、角色和上下文共同限定译文。
     const parts = [
         sourceLang.toLowerCase(),
         targetLang.toLowerCase(),
@@ -57,9 +43,7 @@ export async function generateCacheKey(
     return parts.join("|")
 }
 
-// 生成缓存键（同步版本，使用改进的 FNV-1a）
-// 格式: sourceLang|targetLang|textHash|modelId|aiRole|context
-// 推荐用于内存缓存等同步场景，性能最优
+// 内存键保留完整原文，避免同步哈希碰撞导致串译。
 /** @param params 缓存键参数 */
 /** @returns 标准化的缓存键 */
 export function generateCacheKeySync(params: CacheKeyParams): string {
@@ -72,19 +56,9 @@ export function generateCacheKeySync(params: CacheKeyParams): string {
         context = ""
     } = params
 
-    // 1. 规范化文本
-    const normalizedText = normalizeText(text)
+    const textKey = normalizeText(text)
 
-    // 2. 提取模板（处理动态文本）
-    const { template, hasVariables } = extractTextTemplate(normalizedText)
-
-    // 3. 使用模板或原文本
-    const keyText = hasVariables ? template : normalizedText
-
-    // 4. 对长文本使用哈希，短文本直接使用
-    const textKey = keyText.length > 100 ? hashTextSync(keyText) : keyText
-
-    // 5. 组合生成键
+    // 语言、模型、角色和上下文共同限定译文。
     const parts = [
         sourceLang.toLowerCase(),
         targetLang.toLowerCase(),

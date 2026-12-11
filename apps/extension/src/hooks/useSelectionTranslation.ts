@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import {
+    customSelectionKey,
     parseSelectionAnalysis,
     translateSelectedText,
     type SelectionAction
 } from "@/features/selection-translation"
 import type { ConceptExplanationInput } from "@/features/translation-services"
 import {
-    getSelectedGenerativeModel,
+    runCustomSelectionAction,
     streamConceptExplanation,
     summarizeSelection,
+    supportsSelectionGeneration,
     translateText,
     TranslationServiceUnavailableError,
     type TranslationRuntimeConfig
@@ -106,8 +108,10 @@ export function useSelectionTranslation(
             }
         }
 
-        const generate = async (mode: "summary" | "explain") => {
-            if (!getSelectedGenerativeModel(config)) {
+        const generate = async (
+            mode: Exclude<SelectionAction, "translate">
+        ) => {
+            if (!supportsSelectionGeneration(config)) {
                 publish({
                     mode,
                     value: "",
@@ -121,25 +125,55 @@ export function useSelectionTranslation(
             publish({ mode, value: "", loading: true })
             try {
                 let partial = ""
-                const value =
-                    mode === "summary"
-                        ? await summarizeSelection(config, text, targetLanguage)
-                        : await streamConceptExplanation(
-                              config,
-                              { text, pageTitle, context },
-                              targetLanguage,
-                              {
-                                  signal,
-                                  onDelta: delta => {
-                                      partial += delta
-                                      publish({
-                                          mode,
-                                          value: partial,
-                                          loading: true
-                                      })
-                                  }
-                              }
-                          )
+                let value: string
+                switch (mode) {
+                    case "summary":
+                        value = await summarizeSelection(
+                            config,
+                            text,
+                            targetLanguage
+                        )
+                        break
+                    case "explain":
+                        value = await streamConceptExplanation(
+                            config,
+                            { text, pageTitle, context },
+                            targetLanguage,
+                            {
+                                signal,
+                                onDelta: delta => {
+                                    partial += delta
+                                    publish({
+                                        mode,
+                                        value: partial,
+                                        loading: true
+                                    })
+                                }
+                            }
+                        )
+                        break
+                    default: {
+                        const custom = config.selectionActions?.find(
+                            item => customSelectionKey(item.id) === mode
+                        )
+                        if (!custom) {
+                            publish({
+                                mode,
+                                value: "",
+                                loading: false,
+                                canRetry: false,
+                                error: "此动作已删除。"
+                            })
+                            return
+                        }
+                        value = await runCustomSelectionAction(
+                            config,
+                            custom.prompt,
+                            text
+                        )
+                        break
+                    }
+                }
                 if (!value.trim()) {
                     throw new Error("Empty selection result")
                 }
@@ -152,13 +186,15 @@ export function useSelectionTranslation(
                     error:
                         mode === "summary"
                             ? "总结失败，请重试"
-                            : "解释失败，请重试"
+                            : mode === "explain"
+                              ? "解释失败，请重试"
+                              : "动作执行失败，请重试"
                 })
             }
         }
 
         const run = async () => {
-            if (!getSelectedGenerativeModel(config)) {
+            if (!supportsSelectionGeneration(config)) {
                 await translate("当前翻译服务不支持术语解释或模型不可用")
                 return
             }
@@ -201,12 +237,11 @@ export function useSelectionTranslation(
             case "translate":
                 void translate()
                 break
-            case "summary":
-            case "explain":
-                void generate(action)
+            case undefined:
+                void run()
                 break
             default:
-                void run()
+                void generate(action)
         }
         return () => controller.abort()
     }, [

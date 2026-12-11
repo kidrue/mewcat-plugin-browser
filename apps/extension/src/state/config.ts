@@ -83,3 +83,15 @@ export const updateAiModelConfigAtom = atom(
 )
 
 export const useConfig = () => useAtomValue(configAtom)
+
+export const updateSelectionActionAtom = atom(
+    null,
+    (
+        _get,
+        set,
+        change: Omit<
+            Extract<ConfigUpdateRequest, { type: "selection-action" }>,
+            "type"
+        >
+    ) => set(mutateConfigAtom, { type: "selection-action", ...change })
+)

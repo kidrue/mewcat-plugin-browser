@@ -50,6 +50,35 @@ describe("config persistence across extension contexts", () => {
 
     afterEach(() => vi.restoreAllMocks())
 
+    it("adds toolbar actions to legacy settings and preserves independent edits", async () => {
+        delete persisted.selectionActions
+        const { updateSelectionActionAtom, configAtom } = await import(
+            "../src/state/config"
+        )
+        const one = createStore()
+        const two = createStore()
+        expect((await one.get(configAtom)).selectionActions).toEqual([])
+        const polish = { id: "a", title: "润色", prompt: "保留原意" }
+        const list = { id: "b", title: "列举", prompt: "列出观点" }
+        await Promise.all([
+            one.set(updateSelectionActionAtom, {
+                previous: null,
+                next: polish
+            }),
+            two.set(updateSelectionActionAtom, { previous: null, next: list })
+        ])
+        const renamed = { ...polish, title: "改写" }
+        await one.set(updateSelectionActionAtom, {
+            previous: polish,
+            next: renamed
+        })
+        await expect(
+            two.set(updateSelectionActionAtom, { previous: polish, next: null })
+        ).rejects.toThrow("已变更")
+        await two.set(updateSelectionActionAtom, { previous: list, next: null })
+        expect(persisted.selectionActions).toEqual([renamed])
+    })
+
     it.each(["dot", "shift", "ctrl"] as const)(
         "keeps %s when an unsubscribed initializer detects the page language",
         async mode => {

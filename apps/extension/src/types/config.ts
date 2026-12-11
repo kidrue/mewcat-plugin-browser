@@ -4,6 +4,12 @@ import type { TranslationStyleType } from "./translationStyle"
 export type TranslationDisplayMode = "bilingual" | "translation"
 export const MEWCAT_TRANSLATION_PROMPT_MAX_LENGTH = 2000
 
+export interface CustomSelectionAction {
+    id: string
+    title: string
+    prompt: string
+}
+
 // 插件主配置对象
 export interface ExtensionConfig {
     /** 是否启用划词翻译（true为划词，false为整页） */
@@ -70,6 +76,7 @@ export interface ExtensionConfig {
     // 划词翻译相关配置
     /** 划词工具栏触发方式，旧值 dot 与 direct 等效。 */
     selectionTriggerMode: "direct" | "dot" | "shift" | "ctrl"
+    selectionActions?: CustomSelectionAction[]
 
     /** 为兼容旧版配置保留的圆点交互设置。 */
     selectionInteractionMode?: "click" | "hover"

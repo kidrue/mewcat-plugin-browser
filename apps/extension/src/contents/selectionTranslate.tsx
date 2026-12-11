@@ -9,31 +9,11 @@ import { getAssetUrl } from "@/components/SkyArtwork"
 import { TranslateTextPanel } from "@/components/TranslateTextPanel"
 import { languages } from "@/constants"
 import { UI_FONT_FAMILY } from "@/constants/fonts"
+import { getSelectionActionItems } from "@/features/selection-translation"
 import { useSelectionTranslate } from "@/hooks/useSelectionTranslate"
 import { configAtom } from "@/state"
 
 export const getShadowHostId = () => "mewcat-overlay-selection"
-
-const actionItems = [
-    {
-        action: "translate",
-        label: "翻译",
-        heading: "译文",
-        art: "sidepanel-post-office.webp"
-    },
-    {
-        action: "explain",
-        label: "解释",
-        heading: "语境解释",
-        art: "reading-guide.webp"
-    },
-    {
-        action: "summary",
-        label: "总结",
-        heading: "选段要点",
-        art: "usage-ledger.webp"
-    }
-] as const
 
 const SCxOverlay = styled.div`
     position: fixed;
@@ -59,6 +39,7 @@ const SCxBar = styled.div`
     padding: 3px;
     gap: 2px;
     max-width: 100%;
+    overflow-x: auto;
     box-sizing: border-box;
     background: rgba(249, 253, 255, 0.95);
     backdrop-filter: blur(12px);
@@ -66,9 +47,11 @@ const SCxBar = styled.div`
     border-radius: var(--radius-lg, 12px);
     box-shadow: 0 4px 16px rgba(32, 59, 87, 0.16);
     button {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
+        flex-shrink: 0;
+        max-width: min(18em, 70vw);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
         height: 32px;
         padding: 0 9px;
         white-space: nowrap;
@@ -140,6 +123,7 @@ const SCxHeader = styled.div<{ $art: string }>`
         transform: rotate(-6deg);
     }
     h2 {
+        overflow-wrap: anywhere;
         margin: 0;
         font: 600 17px/1.35 ${UI_FONT_FAMILY};
         letter-spacing: 0.06em;
@@ -159,6 +143,7 @@ export const SelectionTranslate: React.FC = () => {
         useSelectionTranslate({
             config
         })
+    const actionItems = getSelectionActionItems(config.selectionActions)
     const item = actionItems.find(entry => entry.action === state.action)
     const targetLabel =
         languages.languages.find(
@@ -181,6 +166,7 @@ export const SelectionTranslate: React.FC = () => {
                 {actionItems.map(entry => (
                     <button
                         key={entry.action}
+                        title={entry.label}
                         type="button"
                         aria-pressed={state.action === entry.action}
                         onClick={() => actions.selectAction(entry.action)}
@@ -205,7 +191,9 @@ export const SelectionTranslate: React.FC = () => {
                         />
                         <div>
                             <h2>{item.heading}</h2>
-                            <small>目标语言 · {targetLabel}</small>
+                            {!item.action.startsWith("custom:") && (
+                                <small>目标语言 · {targetLabel}</small>
+                            )}
                         </div>
                         <SelectionToolbar
                             pinned={pinned}
@@ -217,6 +205,7 @@ export const SelectionTranslate: React.FC = () => {
                         key={item.action}
                         data={state.text}
                         action={item.action}
+                        actionConfig={state.actionConfig}
                         pageTitle={document.title}
                         context={state.context}
                     />

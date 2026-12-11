@@ -26,6 +26,23 @@ pnpm exec vite --config test/vite.viewport.config.ts
 
 打开 <http://127.0.0.1:5178/viewport-translation.html>，点击“运行浏览器验收”。
 
+### 网页翻译的 Chrome 端到端验收
+
+从仓库根目录运行以下 PowerShell 命令。首次准备浏览器工具时，将其安装在临时目录。已有对应版本的工具时，可直接将 `PLAYWRIGHT_CORE` 指向包目录。
+
+```powershell
+$readingTools = Join-Path $env:TEMP "mewcat-reading-tools"
+npm install --prefix $readingTools playwright-core@1.62.1
+$env:PLAYWRIGHT_CORE = Join-Path $readingTools "node_modules/playwright-core"
+node "$env:PLAYWRIGHT_CORE/cli.js" install chromium
+pnpm build:verify extension
+node apps/extension/test/page-reading.chrome.mjs
+```
+
+脚本使用临时 Chrome 配置和本机随机端口加载生产扩展，通过真实页面操作消息启动、清除和重启翻译。后台模拟 Google Translate 的传输，保留批处理、解析、缓存与渲染。它检查编号段落的原译对应关系、内外层滚动、动态更新、SPA、同源 iframe 以及旧响应最后返回的情况。阅读范围与全文模式都应输出 `PASS`。
+
+性能表来自阅读范围模式。80 段长文预热一次，每轮使用新的原文编号避开先前译文缓存。后续五轮分别记录启动到首段译文插入的毫秒数、跨四个滚动位置再回到页首期间的渲染器主线程 CPU 毫秒数，以及从启动到回滚完成的后台翻译请求总数（包含 iframe）。以同机、同版浏览器、固定 30 ms 响应延迟的中位数比较。供应商翻译质量须使用独立语料评估。
+
 ## 配置持久化
 
 修改当前翻译服务，随后打开 Popup 确认已同步。依次设置选中后显示、Shift 和 Ctrl 并在多个标签页之间切换，确认旧页面不会覆盖触发方式。可同时从不同页面修改触发方式和图片翻译开关，检查两处设置均已保存。跨设备同字段的变更遵循 Chrome 同步机制。

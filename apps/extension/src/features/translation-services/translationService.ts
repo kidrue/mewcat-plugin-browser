@@ -5,27 +5,38 @@ import {
     platformNameMap
 } from "@/constants/translationServices"
 import { PROVIDER_REGISTRY } from "@/features/model-management"
+import type { BuiltinSelectionAction } from "@/features/selection-translation"
 import { recordTextTranslationUsage } from "@/features/token-usage"
-import type { MewCatCompletionSender } from "@/messaging/mewcatCompletion"
+import {
+    requestMewCatCompletion,
+    type MewCatCompletionSender
+} from "@/messaging/mewcatCompletion"
 import type {
     ModelGatewayStreamOptions,
     ModelGatewayStreamSender
 } from "@/messaging/modelGatewayContracts"
 import { resolveTranslationServiceId } from "@/state/translationService"
-import type { AiRole, BaseModel, Message } from "@/types"
+import type { AiRole, BaseModel, CustomSelectionAction, Message } from "@/types"
 import { splitTranslationResults } from "@/utils/help"
 
 import {
     GoogleTranslator,
     type TranslateRequestSender
 } from "./GoogleTranslator"
-import { MewCatTranslator } from "./MewCatTranslator"
+import {
+    buildMewCatTranslationPrompt,
+    MewCatTranslator
+} from "./MewCatTranslator"
 import { MicrosoftTranslator } from "./MicrosoftTranslator"
 import {
     abortModelTranslations,
+    buildConceptExplanationMessages,
     buildModelSummary,
+    buildSelectionSummaryMessages,
+    buildTranslationMessages,
     explainModelConcept,
     ModelGatewayClientError,
+    requestText,
     streamModelConcept,
     translateModelBatch,
     translateModelText,
@@ -43,6 +54,7 @@ export interface TranslationRuntimeConfig {
     enableThinking?: boolean
     enableContext?: boolean
     mewcatTranslationPrompt?: string
+    selectionActions?: CustomSelectionAction[]
 }
 
 export interface TranslationCallOptions {
@@ -334,19 +346,112 @@ export async function buildAiSummary(
     )
 }
 
+export const supportsSelectionGeneration = (
+    config: Pick<TranslationRuntimeConfig, "currentModel" | "aiModelList">
+): boolean =>
+    config.currentModel === MEWCAT_TRANSLATE_MODEL_ID ||
+    Boolean(getSelectedGenerativeModel(config))
+
+export function getSelectionPromptPreview(
+    action: BuiltinSelectionAction,
+    config: TranslationRuntimeConfig,
+    targetLanguage: string
+): string {
+    if (action === "summary") {
+        return buildSelectionSummaryMessages("", targetLanguage)[0].content
+    }
+    if (action === "explain") {
+        return buildConceptExplanationMessages({ text: "" }, targetLanguage)[0]
+            .content
+    }
+    if (config.currentModel === MEWCAT_TRANSLATE_MODEL_ID) {
+        return buildMewCatTranslationPrompt(
+            config.aiRole,
+            config.mewcatTranslationPrompt
+        )
+    }
+    if (getSelectedGenerativeModel(config)) {
+        return buildTranslationMessages([], targetLanguage, config.aiRole, {
+            batch: false,
+            sourceLanguage: config.sourceLanguage
+        })[0].content
+    }
+    if (
+        config.currentModel === GOOGLE_TRANSLATE_MODEL_ID ||
+        config.currentModel === MICROSOFT_TRANSLATE_MODEL_ID ||
+        getSelectedModel(config)
+    ) {
+        return "此服务无需提示词。"
+    }
+    return "选择可用的翻译服务后可查看提示词。"
+}
+
+export function runCustomSelectionAction(
+    config: TranslationRuntimeConfig,
+    prompt: string,
+    text: string,
+    dependencies: TranslationServiceDependencies = {}
+): Promise<string> {
+    const messages = [
+        { role: "system" as const, content: prompt },
+        { role: "user" as const, content: text }
+    ]
+    if (config.currentModel === MEWCAT_TRANSLATE_MODEL_ID) {
+        return requestMewCatCompletion(
+            { feature: "selection-action", input: { messages } },
+            dependencies.mewcatCompletionSender
+        )
+    }
+    const model = getSelectedGenerativeModel(config)
+    if (!model) {
+        return Promise.reject(new TranslationServiceUnavailableError())
+    }
+    return requestText(
+        {
+            type: "generate",
+            model,
+            feature: "selection-action",
+            messages,
+            enableThinking: config.enableThinking
+        },
+        dependencies.modelGatewaySender
+    )
+}
+
 export async function summarizeSelection(
     config: TranslationRuntimeConfig,
     text: string,
-    targetLanguage: string
+    targetLanguage: string,
+    dependencies: TranslationServiceDependencies = {}
 ): Promise<string> {
+    if (config.currentModel === MEWCAT_TRANSLATE_MODEL_ID) {
+        return requestMewCatCompletion(
+            {
+                feature: "selection-summary",
+                input: {
+                    messages: buildSelectionSummaryMessages(
+                        text,
+                        targetLanguage
+                    )
+                }
+            },
+            dependencies.mewcatCompletionSender
+        )
+    }
     const model = getSelectedGenerativeModel(config)
     if (!model) {
         throw new TranslationServiceUnavailableError()
     }
-    return buildModelSummary(model, "", text, {
-        enableThinking: config.enableThinking,
-        selectionTargetLanguage: targetLanguage
-    })
+    return buildModelSummary(
+        model,
+        "",
+        text,
+        {
+            enableThinking: config.enableThinking,
+            selectionTargetLanguage: targetLanguage
+        },
+        dependencies.modelGatewaySender
+    )
 }
 
 export function explainConcept(
@@ -355,6 +460,20 @@ export function explainConcept(
     targetLanguage: string,
     dependencies: TranslationServiceDependencies = {}
 ): Promise<string> {
+    if (config.currentModel === MEWCAT_TRANSLATE_MODEL_ID) {
+        return requestMewCatCompletion(
+            {
+                feature: "selection-explanation",
+                input: {
+                    messages: buildConceptExplanationMessages(
+                        input,
+                        targetLanguage
+                    )
+                }
+            },
+            dependencies.mewcatCompletionSender
+        )
+    }
     const model = getSelectedGenerativeModel(config)
     if (!model) {
         return Promise.reject(new ConceptExplanationUnavailableError())
@@ -368,13 +487,25 @@ export function explainConcept(
     )
 }
 
-export function streamConceptExplanation(
+export async function streamConceptExplanation(
     config: TranslationRuntimeConfig,
     input: ConceptExplanationInput,
     targetLanguage: string,
     options: ModelGatewayStreamOptions,
     dependencies: TranslationServiceDependencies = {}
 ): Promise<string> {
+    if (config.currentModel === MEWCAT_TRANSLATE_MODEL_ID) {
+        options.signal?.throwIfAborted()
+        const text = await explainConcept(
+            config,
+            input,
+            targetLanguage,
+            dependencies
+        )
+        options.signal?.throwIfAborted()
+        options.onDelta(text)
+        return text
+    }
     const model = getSelectedGenerativeModel(config)
     if (!model) {
         return Promise.reject(new ConceptExplanationUnavailableError())

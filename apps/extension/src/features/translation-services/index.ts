@@ -6,9 +6,12 @@ export {
     TranslationServiceUnavailableError,
     buildAiSummary,
     getSelectedGenerativeModel,
+    getSelectionPromptPreview,
+    runCustomSelectionAction,
     hasAITranslationEnabled,
     streamConceptExplanation,
     summarizeSelection,
+    supportsSelectionGeneration,
     testConfiguredModel,
     translateBatch,
     translateText

@@ -13,7 +13,13 @@ export async function handleMewCatCompletion(
     const input = chatCompletionInputSchema.safeParse(request?.input)
     if (
         !input.success ||
-        !["translation", "page-summary"].includes(request.feature)
+        ![
+            "translation",
+            "page-summary",
+            "selection-explanation",
+            "selection-summary",
+            "selection-action"
+        ].includes(request.feature)
     ) {
         return {
             success: false,

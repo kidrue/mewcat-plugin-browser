@@ -76,6 +76,7 @@ const SCxSourceSummary = styled.div`
 const FEATURE_LABELS: Record<TokenUsageFeature, string> = {
     "page-translation": "网页翻译",
     "selection-translation": "划词翻译",
+    "selection-action": "自定义划词动作",
     "concept-explanation": "概念解释",
     "page-summary": "页面摘要",
     "image-translation": "图片翻译"

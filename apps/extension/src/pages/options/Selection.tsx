@@ -15,6 +15,8 @@ import {
 import { DISABLED_SITES_OPTIONS, TRIGGER_MODE_OPTIONS } from "@/constants"
 import { configAtom, updateConfigAtom } from "@/state"
 
+import { SelectionActionsSettings } from "./SelectionActionsSettings"
+
 export const Selection: React.FC = () => {
     const [config] = useAtom(configAtom)
 
@@ -114,6 +116,7 @@ export const Selection: React.FC = () => {
                     </FormRow>
                 </OptionsSection>
             </OptionsCardGrid>
+            <SelectionActionsSettings />
         </>
     )
 }

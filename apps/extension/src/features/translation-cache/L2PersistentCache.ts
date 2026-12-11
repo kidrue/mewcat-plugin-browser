@@ -4,6 +4,7 @@
 import { STORAGE_NAMES } from "@/constants/storage"
 
 import { generateCacheKey } from "./cacheKeyGenerator"
+import { normalizeText } from "./textNormalizer"
 import type { CacheEntry, CacheKeyParams, CacheStats } from "./types"
 
 // L2 持久化缓存配置
@@ -113,7 +114,10 @@ export class L2PersistentCache {
             request.onsuccess = () => {
                 const entry = request.result as CacheEntry | undefined
 
-                if (!entry) {
+                if (
+                    typeof entry?.text !== "string" ||
+                    normalizeText(entry.text) !== normalizeText(params.text)
+                ) {
                     resolve(null)
                     return
                 }

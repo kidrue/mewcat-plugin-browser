@@ -89,6 +89,7 @@ export const defaultExtensionConfig: ExtensionConfig = {
 
     // 划词翻译配置
     selectionTriggerMode: "direct",
+    selectionActions: [],
     selectionInteractionMode: "click",
     selectionDisabledSites: [],
 

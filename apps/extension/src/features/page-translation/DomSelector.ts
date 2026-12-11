@@ -181,10 +181,12 @@ export class DomSelector {
 
         // 优化1: 检查是否需要语言检测
         const needsLanguageDetection =
-            (this.alwaysTranslateLanguages &&
-                this.alwaysTranslateLanguages.length > 0) ||
-            (this.neverTranslateLanguages &&
-                this.neverTranslateLanguages.length > 0)
+            !manual &&
+            !this.manualTranslation &&
+            Boolean(
+                this.alwaysTranslateLanguages?.length ||
+                    this.neverTranslateLanguages?.length
+            )
 
         let francCallCount = 0
         let cacheHitCount = 0

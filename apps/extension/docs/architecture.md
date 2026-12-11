@@ -36,7 +36,7 @@
 
 [TieredTranslationCache](../src/features/translation-cache/TieredTranslationCache.ts)先读 L1 内存缓存，未命中再读 L2 IndexedDB，L2 命中后回填 L1。写入会等待 L2 持久化，L2 初始化失败时仍可使用内存缓存。预设、过期和清理策略见[缓存工厂](../src/features/translation-cache/TranslationCacheFactory.ts)。
 
-[缓存键](../src/features/translation-cache/cacheKeyGenerator.ts)包含规范化文本、源语言、目标语言、翻译服务、角色和上下文。没有 SubtleCrypto 的页面用完整长文本作为持久化键的一部分。强制刷新使当前页关联的译文缓存失效，切换模型、语言或角色时会隔离旧任务。开发和生产的配置、网页数据库及图片缓存使用各自的[存储命名](../src/constants/storage.ts)。
+[缓存键](../src/features/translation-cache/cacheKeyGenerator.ts)包含规范化文本、源语言、目标语言、翻译服务、角色和上下文。内存键保留完整的规范化原文，包括编号、金额与变量。持久化命中时再核对条目原文，旧模板键冲突按未命中处理。没有 SubtleCrypto 的页面用完整长文本作为持久化键的一部分。强制刷新使当前页关联的译文缓存失效，切换模型、语言或角色时会隔离旧任务。开发和生产的配置、网页数据库及图片缓存使用各自的[存储命名](../src/constants/storage.ts)。
 
 ## 翻译服务与模型网关
 

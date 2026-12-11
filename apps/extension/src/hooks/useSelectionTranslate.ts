@@ -30,6 +30,7 @@ export interface SelectionState {
     offscreen?: boolean
     isVisible: boolean
     action?: SelectionAction
+    actionConfig?: ExtensionConfig
 }
 
 export interface UseSelectionTranslateOptions {
@@ -198,6 +199,7 @@ export function useSelectionTranslate({
             setState(prev => ({
                 ...prev,
                 action: undefined,
+                actionConfig: undefined,
                 text: snapshot.text,
                 context: getSelectionContext(snapshot)
             }))
@@ -222,9 +224,18 @@ export function useSelectionTranslate({
         })
     }, [shouldTrigger])
 
-    const selectAction = useCallback((action: SelectionAction) => {
-        setState(prev => (prev.isVisible ? { ...prev, action } : prev))
-    }, [])
+    const selectAction = useCallback(
+        (action: SelectionAction) => {
+            // 自定义动作只在点击时读取配置，编辑提示词不会重发已经打开的请求。
+            const actionConfig = action.startsWith("custom:")
+                ? config
+                : undefined
+            setState(prev =>
+                prev.isVisible ? { ...prev, action, actionConfig } : prev
+            )
+        },
+        [config]
+    )
 
     useLayoutEffect(() => {
         if (!state.isVisible || !containerRef.current) {

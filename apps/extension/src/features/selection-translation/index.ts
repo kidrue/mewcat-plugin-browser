@@ -11,4 +11,4 @@ export {
     translateSelectedText
 } from "./selectionTranslation"
 
-export type SelectionAction = "translate" | "explain" | "summary"
+export * from "./actions"

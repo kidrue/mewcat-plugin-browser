@@ -16,14 +16,17 @@ const mocks = vi.hoisted(() => ({
     explainConcept: vi.fn()
 }))
 vi.mock("@/state/config", () => ({ useConfig: () => mocks.config }))
-vi.mock("@/features/translation-services/translationService", async importOriginal => ({
-    ...(await importOriginal<
-        typeof import("../src/features/translation-services/translationService")
-    >()),
-    translateText: mocks.translateText,
-    summarizeSelection: mocks.summarizeSelection,
-    streamConceptExplanation: mocks.explainConcept
-}))
+vi.mock(
+    "@/features/translation-services/translationService",
+    async importOriginal => ({
+        ...(await importOriginal<
+            typeof import("../src/features/translation-services/translationService")
+        >()),
+        translateText: mocks.translateText,
+        summarizeSelection: mocks.summarizeSelection,
+        streamConceptExplanation: mocks.explainConcept
+    })
+)
 const act = (
     React as typeof React & {
         unstable_act: typeof import("react-dom/test-utils").act
@@ -76,6 +79,7 @@ beforeEach(() => {
         ]
     } as ExtensionConfig
     mocks.translateText.mockReset().mockResolvedValue("凡尔赛条约")
+    mocks.summarizeSelection.mockReset()
     mocks.explainConcept
         .mockReset()
         .mockResolvedValue(
@@ -90,7 +94,7 @@ afterEach(async () => {
 
 describe("automatic selection explanation", () => {
     it("does not analyze with another model when a built-in service is selected", async () => {
-        mocks.config = { ...mocks.config, currentModel: "mewcat-translate" }
+        mocks.config = { ...mocks.config, currentModel: "google-translate" }
         await render()
         expect(mocks.explainConcept).not.toHaveBeenCalled()
         expect(mocks.translateText).toHaveBeenCalledWith(
@@ -537,10 +541,30 @@ describe("selection translation and terms", () => {
 })
 
 describe("explicit selection actions", () => {
+    it.each(["summary", "explain"] as const)(
+        "supports mewCat %s without a configured personal model",
+        async action => {
+            mocks.config = {
+                ...mocks.config,
+                currentModel: "mewcat-translate",
+                aiModelList: []
+            }
+            const expected = action === "summary" ? "总结结果" : "解释结果"
+            const generate =
+                action === "summary"
+                    ? mocks.summarizeSelection
+                    : mocks.explainConcept
+            generate.mockResolvedValueOnce(expected)
+            const panel = await render({ action })
+            expect(panel.textContent).toContain(expected)
+        }
+    )
     it("translates without first classifying the selection", async () => {
         const panel = await render({ action: "translate" })
         expect(panel.textContent).toContain("凡尔赛条约")
-        expect(panel.querySelector("details blockquote")?.textContent).toBe("gravity")
+        expect(panel.querySelector("details blockquote")?.textContent).toBe(
+            "gravity"
+        )
         expect(mocks.explainConcept).not.toHaveBeenCalled()
     })
 
@@ -548,8 +572,14 @@ describe("explicit selection actions", () => {
         const summary = deferred<string>()
         mocks.summarizeSelection.mockReturnValueOnce(summary.promise)
         await render({ action: "summary", context: "surrounding words" })
-        expect(mocks.summarizeSelection).toHaveBeenCalledWith(mocks.config, "gravity", "zh-CN")
-        mocks.explainConcept.mockResolvedValueOnce("## 简释\n\n引力使物体相互吸引。")
+        expect(mocks.summarizeSelection).toHaveBeenCalledWith(
+            mocks.config,
+            "gravity",
+            "zh-CN"
+        )
+        mocks.explainConcept.mockResolvedValueOnce(
+            "## 简释\n\n引力使物体相互吸引。"
+        )
         const panel = await render({ action: "explain" })
         summary.resolve("过期总结")
         await flushEffects()
