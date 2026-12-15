@@ -24,7 +24,9 @@ const spin = keyframes`
 const SCxButton = styled.button.withConfig({
     shouldForwardProp: prop => !["visible", "translating"].includes(prop)
 })<{ visible: boolean; translating: boolean }>`
-    position: fixed;
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
     width: 40px;
     height: 40px;
     border-radius: var(--radius-xl);
@@ -37,8 +39,7 @@ const SCxButton = styled.button.withConfig({
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 999999;
-    opacity: ${props => (props.visible ? 1 : 0)};
+    visibility: ${props => (props.visible ? "visible" : "hidden")};
     pointer-events: ${props => (props.visible ? "auto" : "none")};
     animation: ${props => (props.visible ? fadeIn : "none")} 0.15s ease;
     transition:
@@ -46,8 +47,9 @@ const SCxButton = styled.button.withConfig({
         box-shadow 0.15s ease;
 
     &:hover {
-        transform: ${props =>
-            props.translating ? "none" : "translateY(-1px)"};
+        box-shadow:
+            inset 0 0 0 1.5px rgba(251, 248, 240, 0.85),
+            0 3px 12px rgba(40, 120, 200, 0.4);
     }
 
     &:active {
@@ -67,7 +69,6 @@ export const ImageTranslateButton: React.FC<ImageTranslateButtonProps> = ({
     visible,
     translating,
     onClick,
-    position,
     onMouseEnter,
     onMouseLeave
 }) => {
@@ -78,10 +79,6 @@ export const ImageTranslateButton: React.FC<ImageTranslateButtonProps> = ({
             onClick={onClick}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
-            style={{
-                left: `${position.x}px`,
-                top: `${position.y}px`
-            }}
             title={translating ? "翻译中..." : "点击翻译图片"}
         >
             {translating ? (

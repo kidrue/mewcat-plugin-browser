@@ -2,7 +2,12 @@ import { useAtom, useSetAtom } from "jotai"
 import type React from "react"
 import { useCallback } from "react"
 
-import { AUTO_DETECT_OPTION, EXTENSION_INFO, languages } from "@/constants"
+import {
+    AUTO_DETECT_OPTION,
+    EXTENSION_INFO,
+    languages,
+    TRANSLATION_STYLE_OPTIONS
+} from "@/constants"
 import {
     isPageSummaryAvailable,
     isTranslationContextAvailable,
@@ -18,6 +23,10 @@ import {
     getTranslationServiceOptions,
     updateConfigAtom
 } from "@/state"
+import {
+    DEFAULT_TRANSLATION_STYLE,
+    type TranslationStyleType
+} from "@/types/translationStyle"
 
 import Button from "../Button"
 import FeatureAvailability from "../FeatureAvailability"
@@ -297,7 +306,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 </SC.ListItem>
                 <SC.ListItem>
                     <SC.ListItemLabel>翻译服务</SC.ListItemLabel>
-                    <SC.ModelSelectWrapper>
+                    <SC.SelectWrapper>
                         <NativeSelect
                             aria-label="翻译服务"
                             value={String(config.currentModel)}
@@ -306,8 +315,30 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                             placeholder="选择服务"
                             size="sm"
                         />
-                    </SC.ModelSelectWrapper>
+                    </SC.SelectWrapper>
                 </SC.ListItem>
+                {variant === "embedded" && (
+                    <SC.ListItem>
+                        <SC.ListItemLabel>译文显示样式</SC.ListItemLabel>
+                        <SC.SelectWrapper>
+                            <NativeSelect
+                                aria-label="译文显示样式"
+                                value={
+                                    config.translationStyle ??
+                                    DEFAULT_TRANSLATION_STYLE
+                                }
+                                onChange={value =>
+                                    updateConfig({
+                                        translationStyle:
+                                            value as TranslationStyleType
+                                    })
+                                }
+                                options={TRANSLATION_STYLE_OPTIONS}
+                                size="sm"
+                            />
+                        </SC.SelectWrapper>
+                    </SC.ListItem>
+                )}
             </SC.Section>
 
             <SC.LanguageRow>

@@ -4,7 +4,7 @@ import React from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { ImageTranslate } from "@/contents/imageTranslate"
+import { getShadowHostId, ImageTranslate } from "@/contents/imageTranslate"
 import type { ImageTranslationResult } from "@/messaging/protocol"
 import { AiModel_Platform_Enum } from "@/types/aiModel"
 
@@ -146,6 +146,7 @@ describe("ImageTranslate content integration", () => {
         mocks.toast.mockReset()
         mocks.ensureCanvasHookInjected.mockClear()
         container = document.createElement("div")
+        container.id = getShadowHostId()
         document.body.append(container)
         root = createRoot(container)
         await act(async () => {
@@ -159,6 +160,7 @@ describe("ImageTranslate content integration", () => {
         })
         vi.runOnlyPendingTimers()
         vi.useRealTimers()
+        vi.unstubAllGlobals()
         vi.restoreAllMocks()
     })
 
@@ -171,6 +173,63 @@ describe("ImageTranslate content integration", () => {
             '[data-testid="image-translate-button"]'
         )!
     }
+
+    it("keeps the CSS anchor through scrolling and restores the site's anchors on target changes and hide", async () => {
+        vi.stubGlobal("CSS", { supports: () => true })
+        const first = document.createElement("img")
+        first.style.setProperty("anchor-name", "--site", "important")
+        const measure = vi.spyOn(first, "getBoundingClientRect")
+        const button = await showButtonFor(first)
+        const anchor = container.style.getPropertyValue("position-anchor")
+        expect(anchor).toMatch(/^--mewcat-/)
+        expect(first.style.getPropertyValue("anchor-name")).toBe(
+            `--site, ${anchor}`
+        )
+        measure.mockClear()
+        await act(async () => {
+            window.dispatchEvent(new Event("scroll"))
+            first.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }))
+            button.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }))
+            vi.advanceTimersByTime(350)
+        })
+        expect(measure).not.toHaveBeenCalled()
+        expect(button.dataset.visible).toBe("true")
+
+        const second = document.createElement("img")
+        await showButtonFor(second)
+        expect(first.style.getPropertyValue("anchor-name")).toBe("--site")
+        expect(first.style.getPropertyPriority("anchor-name")).toBe("important")
+        expect(second.style.getPropertyValue("anchor-name")).toBe(anchor)
+        await act(async () => {
+            second.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }))
+            vi.advanceTimersByTime(350)
+        })
+        expect(second.style.getPropertyValue("anchor-name")).toBe("")
+        expect(second.hasAttribute("style")).toBe(false)
+        expect(container.style.getPropertyValue("position-anchor")).toBe("")
+        expect(button.dataset.visible).toBe("false")
+    })
+
+    it("tracks the bottom right corner only while visible without anchor support", async () => {
+        vi.stubGlobal("CSS", { supports: () => false })
+        const image = document.createElement("img")
+        const measure = vi.spyOn(image, "getBoundingClientRect")
+        measure.mockReturnValue(new DOMRect(20, 30, 200, 100))
+        await showButtonFor(image)
+        expect(container.style.left).toBe("220px")
+        expect(container.style.top).toBe("130px")
+        measure.mockReturnValue(new DOMRect(20, 15, 200, 100))
+        document.body.dispatchEvent(new Event("scroll"))
+        expect(container.style.top).toBe("115px")
+        await act(async () => {
+            image.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }))
+            vi.advanceTimersByTime(350)
+        })
+        measure.mockClear()
+        window.dispatchEvent(new Event("scroll"))
+        expect(measure).not.toHaveBeenCalled()
+        expect(container.style.top).toBe("")
+    })
 
     it.each([
         ["blank", " ", [usableVisionModel]],

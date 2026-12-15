@@ -2,7 +2,7 @@ import { CHAT_COMPLETIONS_MAX_INPUT } from "@mewcat/client"
 
 import { buildPageSummaryPrompt, type SummaryStage } from "./pageSummaryPrompts"
 import type { PageType } from "./pageTypes"
-import { normalizeSummaryResult } from "./summaryResult"
+import { formatPageSummary, normalizeSummaryResult } from "./summaryResult"
 
 function* splitText(text: string, limit: number): Generator<string> {
     let offset = 0
@@ -47,7 +47,7 @@ export async function summarizePage(
         buildPageSummaryPrompt(pageType, title, "", targetLanguage, stage)
             .length
     if (text.length <= capacity("full")) {
-        return normalizeSummaryResult(await generate("full", text))
+        return formatPageSummary(await generate("full", text))
     }
 
     const extractLimit = capacity("extract")
@@ -68,7 +68,7 @@ export async function summarizePage(
         }
         const combined = notes.join("\n\n")
         if (combined.length <= mergeLimit) {
-            return normalizeSummaryResult(await generate("merge", combined))
+            return formatPageSummary(await generate("merge", combined))
         }
         // 分段要点仍过长时继续归并，模型复述全文时停止重复请求。
         if (combined.length >= source.length) {

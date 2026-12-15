@@ -94,6 +94,7 @@ interface DisplayElementNode {
     loading?: Element
     error?: Element
     translate?: Element
+    renderedText?: string
     originalWrappers?: HTMLElement[]
     status: "loading" | "error" | "translated" | "default"
 }
@@ -595,8 +596,22 @@ export class ImmersiveTranslator {
             config.maxRequestsPerSecond ?? DEFAULT_VALUES.maxRequestsPerSecond
         this.MAX_REQUEST_BYTES = config.maxTextLengthPerRequest ?? 1024
         this.configureCache(config.cacheEnabled !== false)
-        this.translationStyle =
-            config.translationStyle ?? DEFAULT_TRANSLATION_STYLE
+        const style = config.translationStyle ?? DEFAULT_TRANSLATION_STYLE
+        if (style !== this.translationStyle) {
+            this.translationStyle = style
+            // 从原始译文重建样式，避免带底色主题的强制文字颜色残留在链接上。
+            for (const display of this.translationNodes) {
+                if (!display.translate || !display.renderedText) {
+                    continue
+                }
+                const replacement = createTranslationDisplayElement(
+                    display.renderedText,
+                    style
+                )
+                display.translate.replaceWith(replacement)
+                display.translate = replacement
+            }
+        }
         this.neverTranslateLanguages = config.neverTranslateLanguages ?? []
         this.neverTranslateUrls = config.neverTranslateUrls ?? []
         this.roleSelectionConfig = {
@@ -1398,6 +1413,7 @@ export class ImmersiveTranslator {
                     safeRemoveElement(translateNode.translate)
                 }
                 translateNode.translate = undefined
+                translateNode.renderedText = undefined
                 translateNode.status = "translated"
                 restoreOriginalContent(translateNode.originalWrappers)
                 translateNode.originalWrappers = undefined
@@ -1416,6 +1432,7 @@ export class ImmersiveTranslator {
                     sourceNode.insertTagType === "br" ? "block" : ""
             }
 
+            translateNode.renderedText = processedText
             const fontElement = translateNode.translate
             if (fontElement) {
                 // 如果是 HTML 内容，使用 innerHTML

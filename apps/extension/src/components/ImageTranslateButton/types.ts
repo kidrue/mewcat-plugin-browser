@@ -5,8 +5,6 @@ export interface ImageTranslateButtonProps {
     translating: boolean
     /** 点击事件 */
     onClick: () => void
-    /** 按钮位置 */
-    position: { x: number; y: number }
     /** 鼠标进入按钮 */
     onMouseEnter?: () => void
     /** 鼠标离开按钮 */

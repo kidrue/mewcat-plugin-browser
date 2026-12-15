@@ -4,9 +4,11 @@ import React from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { TRANSLATION_STYLE_OPTIONS } from "../src/constants/options"
 import type { PageActionExecutor } from "../src/features/reading/pageActions"
 import { AiModel_Platform_Enum, type BaseModel } from "../src/types/aiModel"
 import type { ExtensionConfig } from "../src/types/config"
+import { DEFAULT_TRANSLATION_STYLE } from "../src/types/translationStyle"
 
 const mocks = vi.hoisted(() => ({
     config: null as ExtensionConfig | null,
@@ -116,6 +118,24 @@ async function clickAdvancedSettings() {
 }
 
 describe("quick settings page summary setting", () => {
+    it("shares translation styles and the default with the options page", async () => {
+        await renderSettingsPanel()
+        const select = document.querySelector<HTMLSelectElement>(
+            'select[aria-label="译文显示样式"]'
+        )!
+        expect(select.value).toBe(DEFAULT_TRANSLATION_STYLE)
+        expect(Array.from(select.options, option => option.value)).toEqual(
+            TRANSLATION_STYLE_OPTIONS.map(option => option.value)
+        )
+        await act(async () => {
+            select.value = "marker"
+            select.dispatchEvent(new Event("change", { bubbles: true }))
+        })
+        expect(mocks.updateConfig).toHaveBeenCalledWith({
+            translationStyle: "marker"
+        })
+    })
+
     it("shows GitHub separately from the feedback and settings icon buttons in the popup header", async () => {
         await renderSettingsPanel()
         const github = document.querySelector('a[aria-label="GitHub 项目"]')

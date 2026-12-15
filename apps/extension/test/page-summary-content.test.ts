@@ -29,6 +29,23 @@ describe("page summary content extraction", () => {
         expect(doc.querySelector("article")?.textContent).toContain("草稿")
     })
 
+    it("recognizes V2EX threads and structured discussions before incidental technical keywords", () => {
+        const doc = new DOMParser().parseFromString(
+            "<title>讨论</title><article>有人提到了 API。</article>",
+            "text/html"
+        )
+        Object.defineProperty(doc, "URL", {
+            value: "https://www.v2ex.com/t/1264744#reply33"
+        })
+        expect(classifyPageType(doc)).toBe("discussion")
+
+        const thread = new DOMParser().parseFromString(
+            '<script type="application/ld+json">{"@type":"DiscussionForumPosting"}</script><p>API</p>',
+            "text/html"
+        )
+        expect(classifyPageType(thread)).toBe("discussion")
+    })
+
     it("classifies news, academic, technical, product, discussion and general pages", () => {
         const createDocument = (jsonLd: string, body: string) =>
             new DOMParser().parseFromString(

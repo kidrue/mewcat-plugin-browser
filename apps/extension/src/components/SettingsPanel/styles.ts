@@ -23,6 +23,26 @@ export const PopupScenery = styled.div`
     overflow: hidden;
     pointer-events: none;
     background: var(--bg-primary);
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(
+                    90deg,
+                    rgba(255, 255, 255, 0.92),
+                    rgba(255, 255, 255, 0.64) 48%,
+                    rgba(255, 255, 255, 0.06) 78%
+                )
+                0 0 / 100% 144px no-repeat,
+            linear-gradient(
+                180deg,
+                rgba(242, 248, 254, 0.12),
+                rgba(242, 248, 254, 0.28) 140px,
+                rgba(242, 248, 254, 0.44)
+            );
+    }
 `
 
 export const PopupPortrait = styled.div`
@@ -183,7 +203,7 @@ export const HelpIcon = styled.span`
     }
 `
 
-export const ModelSelectWrapper = styled.div`
+export const SelectWrapper = styled.div`
     width: 130px;
     flex-shrink: 0;
 `
@@ -325,7 +345,7 @@ export const PanelContainer = styled.div<{ $variant: "floating" | "embedded" }>`
                       align-items: flex-end;
                       padding-right: 64px;
                       padding-bottom: var(--space-4);
-                      margin-bottom: var(--space-3);
+                      margin-bottom: 0;
                   }
 
                   ${HeaderTitle} {
@@ -345,13 +365,13 @@ export const PanelContainer = styled.div<{ $variant: "floating" | "embedded" }>`
                       /* 帮助浮层在卡片内渲染，需要高于后面的玻璃卡片。 */
                       z-index: 2;
                       padding: var(--space-3);
-                      margin-top: 20px;
+                      margin-top: var(--space-4);
                       margin-bottom: var(--space-3);
                       border-radius: var(--radius-xl);
                   }
 
                   ${ListItem} {
-                      padding: 10px 0;
+                      padding: 6px 0;
                       border-bottom-color: rgba(123, 164, 197, 0.28);
 
                       &:first-child {
@@ -363,11 +383,16 @@ export const PanelContainer = styled.div<{ $variant: "floating" | "embedded" }>`
                       }
                   }
 
+                  ${SelectWrapper} {
+                      width: 148px;
+                  }
+
                   ${LanguageRow} {
                       ${popupGlassSurface}
                       z-index: 1;
+                      gap: var(--space-2);
                       margin-top: 0;
-                      margin-bottom: var(--space-3);
+                      margin-bottom: 0;
                   }
 
                   select {

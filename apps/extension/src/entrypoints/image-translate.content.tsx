@@ -18,9 +18,18 @@ export default defineContentScript({
             position: "inline",
             anchor: "body",
             append: "last",
+            // 将样式重置放在宿主上，让定位规则和网页图片处于同一个 CSS 作用域。
+            inheritStyles: true,
             onMount(container, _shadow, shadowHost) {
                 shadowHost.id = getShadowHostId()
-                shadowHost.style.pointerEvents = "none"
+                shadowHost.style.cssText = `
+                    all: initial;
+                    position: fixed;
+                    width: 0;
+                    height: 0;
+                    pointer-events: none;
+                    z-index: 999999;
+                `
                 const app = document.createElement("div")
                 container.append(app)
                 const root = createRoot(app)

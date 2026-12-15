@@ -1,5 +1,11 @@
 import { useAtomValue } from "jotai"
-import React, { useCallback, useEffect, useRef, useState } from "react"
+import React, {
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState
+} from "react"
 
 import { ImageTranslateButton } from "@/components/ImageTranslateButton"
 import {
@@ -7,6 +13,7 @@ import {
     ensureCanvasId,
     queryCanvasMeta
 } from "@/contents/bridges/canvas-hook-bridge"
+import { positionImageButton } from "@/contents/imageButtonPosition"
 import {
     createImageTranslationController,
     type ImageTranslationController
@@ -34,8 +41,6 @@ export const getShadowHostId = () => "mewcat-image-translate"
 
 interface ImageTranslateState {
     currentTarget: HTMLImageElement | HTMLCanvasElement | null
-    buttonVisible: boolean
-    buttonPosition: { x: number; y: number }
     translating: boolean
 }
 
@@ -54,20 +59,11 @@ export const ImageTranslate: React.FC = () => {
     const imageTranslationEnabled = isImageTranslationEnabled(config)
     const [state, setState] = useState<ImageTranslateState>({
         currentTarget: null,
-        buttonVisible: false,
-        buttonPosition: { x: 0, y: 0 },
         translating: false
     })
 
     // 用于存储隐藏按钮的定时器
     const hideTimeoutRef = useRef<NodeJS.Timeout | null>(null)
-    // 用 ref 跟踪状态，避免事件 handler 闭包捕获旧值
-    const currentTargetRef = useRef<
-        HTMLImageElement | HTMLCanvasElement | null
-    >(null)
-    currentTargetRef.current = state.currentTarget
-    const translatingRef = useRef(false)
-    translatingRef.current = state.translating
     const mountedRef = useRef(false)
     const controllerRef = useRef<ImageTranslationController | null>(null)
     if (!controllerRef.current) {
@@ -77,20 +73,6 @@ export const ImageTranslate: React.FC = () => {
             isEligible: hasSupportedTargetTransform
         })
     }
-
-    // 计算按钮位置（图片右下角）
-    const calculateButtonPosition = useCallback(
-        (
-            target: HTMLImageElement | HTMLCanvasElement
-        ): { x: number; y: number } => {
-            const rect = target.getBoundingClientRect()
-            return {
-                x: rect.right - 50, // 距离右边 10px
-                y: rect.bottom - 50 // 距离底部 10px
-            }
-        },
-        []
-    )
 
     // 清除隐藏定时器
     const clearHideTimeout = useCallback(() => {
@@ -108,7 +90,7 @@ export const ImageTranslate: React.FC = () => {
         []
     )
 
-    // 处理图片悬浮（用 ref 读取状态，保持 callback 引用稳定）
+    // 图片与按钮之间移动时保留同一个锚点，避免重复播放入场动画。
     const handleImageHover = useCallback(
         (e: MouseEvent) => {
             if (!imageTranslationEnabled) {
@@ -120,66 +102,40 @@ export const ImageTranslate: React.FC = () => {
                 return
             }
 
-            const targetElement = target
-
-            // 验证图片
-            const validation = validateImage(targetElement)
             if (
-                !validation.valid ||
-                !hasSupportedTargetTransform(targetElement)
+                !validateImage(target).valid ||
+                !hasSupportedTargetTransform(target)
             ) {
                 return
             }
 
-            // 如果正在翻译当前图片，不更新
-            if (
-                translatingRef.current &&
-                currentTargetRef.current === targetElement
-            ) {
-                return
-            }
-
-            // 取消上一张图片的 hide 定时器
             clearHideTimeout()
-
-            const position = calculateButtonPosition(targetElement)
-            setState(prev => ({
-                ...prev,
-                currentTarget: targetElement,
-                buttonVisible: true,
-                buttonPosition: position
-            }))
+            setState(prev =>
+                prev.currentTarget === target
+                    ? prev
+                    : { ...prev, currentTarget: target }
+            )
         },
-        [imageTranslationEnabled, calculateButtonPosition, clearHideTimeout]
+        [imageTranslationEnabled, clearHideTimeout]
     )
 
-    // 处理鼠标离开
+    const scheduleHide = useCallback(() => {
+        clearHideTimeout()
+        hideTimeoutRef.current = setTimeout(() => {
+            hideTimeoutRef.current = null
+            setState(prev =>
+                prev.translating ? prev : { ...prev, currentTarget: null }
+            )
+        }, 300)
+    }, [clearHideTimeout])
+
     const handleMouseLeave = useCallback(
         (e: MouseEvent) => {
-            const target = e.target as HTMLElement
-            if (!(isImageElement(target) || isCanvasElement(target))) {
-                return
+            if (isImageElement(e.target) || isCanvasElement(e.target)) {
+                scheduleHide()
             }
-
-            // 清除之前的定时器
-            clearHideTimeout()
-
-            // 延迟隐藏按钮，给用户时间移动到按钮上
-            hideTimeoutRef.current = setTimeout(() => {
-                setState(prev => {
-                    // 如果正在翻译，不隐藏按钮
-                    if (prev.translating) {
-                        return prev
-                    }
-                    return {
-                        ...prev,
-                        buttonVisible: false,
-                        currentTarget: null
-                    }
-                })
-            }, 300) // 增加延迟时间到 300ms
         },
-        [clearHideTimeout]
+        [scheduleHide]
     )
 
     // 处理翻译按钮点击
@@ -247,10 +203,6 @@ export const ImageTranslate: React.FC = () => {
                     setState(prev => ({
                         ...prev,
                         translating: false,
-                        buttonVisible:
-                            prev.currentTarget === target
-                                ? false
-                                : prev.buttonVisible,
                         currentTarget:
                             prev.currentTarget === target
                                 ? null
@@ -263,7 +215,6 @@ export const ImageTranslate: React.FC = () => {
                 setState(prev => ({
                     ...prev,
                     translating: false,
-                    buttonVisible: false,
                     currentTarget: null
                 }))
                 Toast.show({
@@ -275,7 +226,6 @@ export const ImageTranslate: React.FC = () => {
             if (action === "restored") {
                 setState(prev => ({
                     ...prev,
-                    buttonVisible: false,
                     currentTarget: null
                 }))
                 Toast.show({ type: ToastType.SUCCESS, message: "已恢复原图" })
@@ -349,30 +299,15 @@ export const ImageTranslate: React.FC = () => {
         }
     }, [imageTranslationEnabled, handleImageHover, handleMouseLeave])
 
-    // 监听滚动事件，更新按钮位置
-    useEffect(() => {
-        if (!state.buttonVisible || !state.currentTarget) {
+    useLayoutEffect(() => {
+        if (!imageTranslationEnabled || !state.currentTarget) {
             return
         }
-
-        const handleScroll = () => {
-            const target = currentTargetRef.current
-            if (target) {
-                const position = calculateButtonPosition(target)
-                setState(prev => ({
-                    ...prev,
-                    buttonPosition: position
-                }))
-            }
+        const host = document.getElementById(getShadowHostId())
+        if (host) {
+            return positionImageButton(host, state.currentTarget)
         }
-
-        window.addEventListener("scroll", handleScroll, true)
-        window.addEventListener("resize", handleScroll)
-        return () => {
-            window.removeEventListener("scroll", handleScroll, true)
-            window.removeEventListener("resize", handleScroll)
-        }
-    }, [state.buttonVisible, state.currentTarget, calculateButtonPosition])
+    }, [imageTranslationEnabled, state.currentTarget])
 
     useEffect(() => {
         mountedRef.current = true
@@ -397,7 +332,6 @@ export const ImageTranslate: React.FC = () => {
         setState(prev => ({
             ...prev,
             translating: false,
-            buttonVisible: false,
             currentTarget: null
         }))
     }, [clearHideTimeout, imageTranslationEnabled])
@@ -408,25 +342,11 @@ export const ImageTranslate: React.FC = () => {
 
     return (
         <ImageTranslateButton
-            visible={state.buttonVisible}
+            visible={Boolean(state.currentTarget)}
             translating={state.translating}
             onClick={handleTranslateClick}
-            position={state.buttonPosition}
-            onMouseEnter={() => {
-                clearHideTimeout()
-            }}
-            onMouseLeave={() => {
-                setState(prev => {
-                    if (prev.translating) {
-                        return prev
-                    }
-                    return {
-                        ...prev,
-                        buttonVisible: false,
-                        currentTarget: null
-                    }
-                })
-            }}
+            onMouseEnter={clearHideTimeout}
+            onMouseLeave={scheduleHide}
         />
     )
 }

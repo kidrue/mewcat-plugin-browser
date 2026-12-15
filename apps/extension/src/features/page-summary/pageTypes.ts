@@ -24,6 +24,16 @@ export function classifyPageType(document: Document): PageType {
         }
     })
 
+    if (
+        structuredTypes.some(type =>
+            /DiscussionForumPosting|QAPage/i.test(type)
+        ) ||
+        /^https?:\/\/(?:[\w-]+\.)*v2ex\.com\/t\/\d+(?:[/?#]|$)/i.test(
+            document.URL
+        )
+    ) {
+        return "discussion"
+    }
     const structured = normalize(structuredTypes.join(" "))
     if (structured.includes("news")) {
         return "news"

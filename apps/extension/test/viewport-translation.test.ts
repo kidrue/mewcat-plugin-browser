@@ -645,6 +645,29 @@ describe("viewport translation integration", () => {
     )
 
     it.each([true, false])(
+        "restyles existing translations without a new request (viewport: %s)",
+        async enableViewportTranslation => {
+            const item = makeNode("Original paragraph", 0)
+            const settings = { ...config, enableViewportTranslation }
+            translator = new ImmersiveTranslator(settings)
+            await translator.startImmersiveTranslation()
+            await vi.advanceTimersByTimeAsync(100)
+            const translation = () =>
+                item.container.querySelector<HTMLElement>(".mewcat-wrapper")!
+            const text = translation().textContent
+            expect(text).toContain("译文 Original paragraph")
+            await translator.updateConfig({ ...settings, translationStyle: "none" })
+            expect(translation().style.display).toBe("inline")
+            expect(translation().textContent).toBe(text)
+            await translator.updateConfig({ ...settings, translationStyle: "border" })
+            expect(translation().style.display).toBe("inline-block")
+            expect(translation().textContent).toBe(text)
+            expect(item.container.querySelectorAll(".mewcat-wrapper")).toHaveLength(1)
+            expect(requested()).toEqual(["Original paragraph"])
+        }
+    )
+
+    it.each([true, false])(
         "switches display mode without requesting translations again (viewport: %s)",
         async enableViewportTranslation => {
             const item = makeNode("Original paragraph", 0)
