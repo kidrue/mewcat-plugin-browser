@@ -116,7 +116,7 @@ export function renderPageSummary(
     const label = document.createElement("div")
     label.className = "label"
     label.id = "summary-title"
-    label.textContent = "一句话总结"
+    label.textContent = "全文总结"
     const content = document.createElement("div")
     content.className = "content"
     content.setAttribute("aria-live", "polite")

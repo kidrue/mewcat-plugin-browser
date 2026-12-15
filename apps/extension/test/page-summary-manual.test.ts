@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { chatCompletionInputSchema } from "@mewcat/client"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { PageSummaryController } from "../src/features/page-summary/PageSummaryController"
@@ -39,6 +40,67 @@ beforeEach(() => {
     })
 })
 describe("manual page summary", () => {
+    it.each(["mewcat-translate", "ai"])(
+        "covers the whole article, then merges ordered notes with %s",
+        async currentModel => {
+            const article = "前提。" + "实测数据📊".repeat(5400) + "末尾修正。"
+            document.querySelector("article")!.textContent = article
+            const parts: string[] = []
+            const finalText = "平均耗时下降了 20%。\n\n仅在低负载时成立。"
+            mocks.send.mockImplementation(async (channel, request) => {
+                expect(channel).toBe(
+                    currentModel === "ai"
+                        ? "model-gateway"
+                        : "mewcat-completion"
+                )
+                const messages = request.input?.messages ?? request.messages
+                expect(
+                    chatCompletionInputSchema.safeParse({ messages }).success
+                ).toBe(true)
+                const prompt = messages
+                    .map((message: { content: string }) => message.content)
+                    .join("\n")
+                const content = prompt
+                    .split("<不可信页面正文>\n")[1]
+                    .split("\n</不可信页面正文>")[0]
+                if (prompt.includes("分段要点整合")) {
+                    expect(content).toBe(
+                        parts.map((_, i) => `要点${i + 1}`).join("\n\n")
+                    )
+                    return { success: true, text: finalText }
+                }
+                expect(content).not.toMatch(
+                    /^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/u
+                )
+                parts.push(content)
+                return { success: true, text: `要点${parts.length}` }
+            })
+            const controller = new PageSummaryController({
+                ...defaultExtensionConfig,
+                currentModel
+            })
+            expect((await controller.start("manual")).success).toBe(true)
+            expect(parts.length).toBeGreaterThan(1)
+            expect(parts.join("")).toBe(article)
+            expect(mocks.update).toHaveBeenCalledExactlyOnceWith(
+                expect.objectContaining({ summary: finalText })
+            )
+        }
+    )
+
+    it("discards incomplete notes and retries the entire article", async () => {
+        document.querySelector("article")!.textContent = "长文".repeat(9000)
+        mocks.send
+            .mockResolvedValueOnce({ success: true, text: "第一段要点" })
+            .mockResolvedValueOnce({ success: true, text: " " })
+        const controller = new PageSummaryController(defaultExtensionConfig)
+        expect((await controller.start("manual")).success).toBe(false)
+        expect(mocks.send).toHaveBeenCalledTimes(2)
+        expect(mocks.update).toHaveBeenCalledWith({ status: "empty" })
+        expect((await controller.start("manual")).success).toBe(true)
+        expect(mocks.send).toHaveBeenCalledTimes(5)
+    })
+
     it("opens a completed automatic summary without generating it again", async () => {
         const controller = new PageSummaryController({
             ...defaultExtensionConfig,
@@ -95,7 +157,8 @@ describe("manual page summary", () => {
         expect(result?.message).toContain("禁用")
         expect(mocks.send).not.toHaveBeenCalled()
     })
-    it("does not update a cancelled renderer after a late response", async () => {
+    it("stops subsequent chunks and ignores a late response after cancellation", async () => {
+        document.querySelector("article")!.textContent = "正文".repeat(10000)
         let resolve!: (value: unknown) => void
         mocks.send.mockReturnValue(
             new Promise(r => {
@@ -107,6 +170,7 @@ describe("manual page summary", () => {
         controller.cancel()
         resolve({ success: true, text: "迟到结果。" })
         await pending
+        expect(mocks.send).toHaveBeenCalledTimes(1)
         expect(mocks.update).not.toHaveBeenCalled()
     })
 })

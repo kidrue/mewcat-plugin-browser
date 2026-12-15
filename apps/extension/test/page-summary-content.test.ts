@@ -6,7 +6,7 @@ import { extractPageContent } from "../src/features/page-summary/pageContent"
 import { classifyPageType } from "../src/features/page-summary/pageTypes"
 
 describe("page summary content extraction", () => {
-    it("extracts a bounded article snapshot and real content anchor", () => {
+    it("extracts the article and real content anchor", () => {
         const document = new DOMParser().parseFromString(
             "<!doctype html><html><head><title>Guide</title></head><body><main><article><h1>Guide</h1><p>Useful content.</p></article></main></body></html>",
             "text/html"
@@ -17,6 +17,16 @@ describe("page summary content extraction", () => {
         expect(snapshot.title).toBe("Guide")
         expect(snapshot.text).toContain("Useful content.")
         expect(snapshot.anchor?.tagName).toBe("ARTICLE")
+    })
+
+    it("keeps the end of long articles and separates paragraphs without collecting drafts or scripts", () => {
+        const body = "材料".repeat(10000)
+        const doc = new DOMParser().parseFromString(
+            `<article><h1>背景</h1><p>${body}</p><script>unrelated()</script><div contenteditable>草稿</div><div class="mewcat-container">译文</div><p>最终结论</p></article>`,
+            "text/html"
+        )
+        expect(extractPageContent(doc).text).toBe(`背景\n${body}\n最终结论`)
+        expect(doc.querySelector("article")?.textContent).toContain("草稿")
     })
 
     it("classifies news, academic, technical, product, discussion and general pages", () => {

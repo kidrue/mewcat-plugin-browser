@@ -14,14 +14,15 @@ import {
 import { extractPageContent } from "./pageContent"
 import {
     buildPageSummaryInstruction,
-    buildPageSummaryPrompt
+    buildPageSummaryPrompt,
+    buildPageSummarySource
 } from "./pageSummaryPrompts"
 import {
     renderPageSummary,
     type PageSummaryHandle
 } from "./PageSummaryRenderer"
 import { classifyPageType } from "./pageTypes"
-import { normalizeSummaryResult } from "./summaryResult"
+import { summarizePage } from "./summarizePage"
 
 const summaryConfigKey = (config: ExtensionConfig): string =>
     JSON.stringify({
@@ -119,6 +120,9 @@ export class PageSummaryController {
         this.handle?.remove()
         const generation = ++this.generation
         const pageUrl = window.location.href
+        const isCurrent = () =>
+            generation === this.generation && pageUrl === window.location.href
+        const { targetLanguage, enableThinking } = this.config
         const model = selectPageSummaryModel(this.config)
         const useMewCat = this.config.currentModel === MEWCAT_TRANSLATE_MODEL_ID
         if (!model && !useMewCat) {
@@ -141,56 +145,67 @@ export class PageSummaryController {
             this.handle.open()
         }
         try {
-            const text =
-                model && !useMewCat
-                    ? await sendMessage("model-gateway", {
-                          type: "generate",
-                          feature: "page-summary",
-                          model,
-                          messages: [
-                              {
-                                  role: "user",
-                                  content: buildPageSummaryPrompt(
-                                      pageType,
-                                      snapshot.title,
-                                      snapshot.text,
-                                      this.config.targetLanguage
-                                  )
-                              }
-                          ],
-                          enableThinking: this.config.enableThinking
-                      }).then(response => {
-                          if (response.success === false) {
-                              throw new BackgroundResponseError(
-                                  response.error.code,
-                                  response.error.message
-                              )
-                          }
-                          return response.text
-                      })
-                    : await requestMewCatCompletion({
-                          feature: "page-summary",
-                          input: {
-                              messages: [
-                                  {
-                                      role: "system",
-                                      content: buildPageSummaryInstruction(
-                                          pageType,
-                                          this.config.targetLanguage
-                                      )
-                                  },
-                                  {
-                                      role: "user",
-                                      content: `标题：${snapshot.title.slice(0, 500)}\n\n${snapshot.text}`
-                                  }
-                              ]
-                          }
-                      })
-            const summary = normalizeSummaryResult(text)
-            if (
-                generation !== this.generation ||
-                pageUrl !== window.location.href
-            ) {
+            const summary = await summarizePage(
+                snapshot.text,
+                snapshot.title,
+                pageType,
+                targetLanguage,
+                async (stage, content) => {
+                    if (!isCurrent()) {
+                        return ""
+                    }
+                    if (useMewCat || !model) {
+                        return requestMewCatCompletion({
+                            feature: "page-summary",
+                            input: {
+                                messages: [
+                                    {
+                                        role: "system",
+                                        content: buildPageSummaryInstruction(
+                                            pageType,
+                                            targetLanguage,
+                                            stage
+                                        )
+                                    },
+                                    {
+                                        role: "user",
+                                        content: buildPageSummarySource(
+                                            snapshot.title,
+                                            content
+                                        )
+                                    }
+                                ]
+                            }
+                        })
+                    }
+                    const response = await sendMessage("model-gateway", {
+                        type: "generate",
+                        feature: "page-summary",
+                        model,
+                        messages: [
+                            {
+                                role: "user",
+                                content: buildPageSummaryPrompt(
+                                    pageType,
+                                    snapshot.title,
+                                    content,
+                                    targetLanguage,
+                                    stage
+                                )
+                            }
+                        ],
+                        enableThinking
+                    })
+                    if (response.success === false) {
+                        throw new BackgroundResponseError(
+                            response.error.code,
+                            response.error.message
+                        )
+                    }
+                    return response.text
+                }
+            )
+            if (!isCurrent()) {
                 return {
                     success: false,
                     message: "页面已变化，本次总结已取消。"
@@ -212,10 +227,7 @@ export class PageSummaryController {
             }
             return result
         } catch (error) {
-            if (
-                generation !== this.generation ||
-                pageUrl !== window.location.href
-            ) {
+            if (!isCurrent()) {
                 return { success: false, message: "本次总结已取消。" }
             }
             captureExtensionException(error, {

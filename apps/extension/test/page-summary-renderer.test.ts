@@ -97,9 +97,14 @@ describe("page summary renderer", () => {
         handle.update({
             status: "success",
             pageType: "technical",
-            summary: "核心概念总结"
+            summary: "核心概念总结。\n\n限制条件。"
         })
-        expect(host.shadowRoot?.textContent).toContain("核心概念总结")
+        expect(
+            host.shadowRoot?.querySelector("#summary-title")?.textContent
+        ).toBe("全文总结")
+        expect(host.shadowRoot?.querySelector(".content")?.textContent).toBe(
+            "核心概念总结。\n\n限制条件。"
+        )
         expect(host.shadowRoot?.textContent).toContain("technical")
 
         handle.remove()
