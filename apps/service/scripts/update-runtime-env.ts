@@ -65,7 +65,9 @@ function parseRuntimeConfig(text: string): Map<string, string> {
     for (const key of requiredKeys) {
         if (!values.has(key)) throw new Error(`缺少运行时配置：${key}`)
     }
-    if (!/^sk-[A-Za-z0-9._-]+$/.test(values.get("SILICONFLOW_API_KEY")!)) {
+    // 与 deploy-service.yml 保持一致，兼容旧版 sk- 和新版双字母前缀密钥。
+    const apiKeyPattern = /^(sk-[A-Za-z0-9._-]+|[a-z]{2}-[A-Za-z0-9]{48})$/
+    if (!apiKeyPattern.test(values.get("SILICONFLOW_API_KEY")!)) {
         throw new Error("SILICONFLOW_API_KEY 格式无效")
     }
     const baseUrl = new URL(values.get("SILICONFLOW_BASE_URL")!)

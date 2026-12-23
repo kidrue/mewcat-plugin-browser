@@ -286,11 +286,29 @@ describe("生产运行时配置更新", () => {
         expect(await readFile(envPath, "utf8")).toBe(original)
     })
 
-    it("拒绝带 UTF-8 BOM 的 API key 且不改写原文件", async () => {
+    it("新版密钥原样写入生产配置且不出现在日志中", async () => {
+        const key = "ab-" + "Xy12".repeat(12)
+        const incoming = translationConfig.replace("sk-new-key", key)
+        const { envPath, runtimePath } = await fixture(
+            "SILICONFLOW_API_KEY=sk-old-key\n",
+            incoming
+        )
+        const result = runUpdater(envPath, runtimePath)
+        expect(result.stdout + result.stderr).not.toContain(key)
+        expect(result.status).toBe(0)
+        expect(await readFile(envPath, "utf8")).toBe(incoming)
+    })
+
+    it.each([
+        "\ufeffsk-new-key",
+        "ab-" + "X".repeat(47),
+        "ab-" + "X".repeat(47) + "$",
+        "ab-" + "X".repeat(47) + " "
+    ])("拒绝格式无效的 API key 且不改写原文件：%#", async key => {
         const original = "SILICONFLOW_API_KEY=sk-old-key\n"
         const { envPath, runtimePath } = await fixture(
             original,
-            "SILICONFLOW_API_KEY=\ufeffsk-new-key\nSILICONFLOW_BASE_URL=https://api.siliconflow.cn/v1\nSILICONFLOW_MODEL=deepseek-ai/DeepSeek-V4-Flash\nALLOWED_ORIGINS=chrome-extension://nnmceoehnacdjdpeeocdopnaejcnaibm\n"
+            translationConfig.replace("sk-new-key", () => key)
         )
 
         const result = runUpdater(envPath, runtimePath)

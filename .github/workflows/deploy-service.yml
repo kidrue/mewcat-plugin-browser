@@ -128,7 +128,7 @@ jobs:
         run: |
           test -n "$SILICONFLOW_API_KEY"
           [[ "$SILICONFLOW_API_KEY" != *$'\n'* && "$SILICONFLOW_API_KEY" != *$'\r'* ]]
-          [[ "$SILICONFLOW_API_KEY" =~ ^sk-[a-zA-Z0-9._-]+$ ]]
+          [[ "$SILICONFLOW_API_KEY" =~ ^(sk-[A-Za-z0-9._-]+|[a-z]{2}-[A-Za-z0-9]{48})$ ]]
           [[ "$SILICONFLOW_BASE_URL" =~ ^https://[^[:space:]]+$ ]]
           [[ "$SILICONFLOW_MODEL" =~ ^[a-zA-Z0-9._/-]+$ ]]
           test -n "$ALLOWED_ORIGINS"
